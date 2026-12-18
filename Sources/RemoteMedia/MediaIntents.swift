@@ -5,6 +5,7 @@ import WidgetKit
 // AudioPlaybackIntent routes widget button execution to the host app process.
 // The extension has no D-Bus or child-process execution path.
 struct PlayRemoteMediaIntent: AudioPlaybackIntent {
+    static var openAppWhenRun: Bool { false }
     static var title: LocalizedStringResource = "Play Android Media"
     static var description = IntentDescription("Resume the configured Android media player through KDE Connect.")
     func perform() async throws -> some IntentResult {
@@ -13,6 +14,7 @@ struct PlayRemoteMediaIntent: AudioPlaybackIntent {
     }
 }
 struct PauseRemoteMediaIntent: AudioPlaybackIntent {
+    static var openAppWhenRun: Bool { false }
     static var title: LocalizedStringResource = "Pause Android Media"
     func perform() async throws -> some IntentResult {
         try await runCommand(.pause)
@@ -20,6 +22,7 @@ struct PauseRemoteMediaIntent: AudioPlaybackIntent {
     }
 }
 struct NextRemoteMediaIntent: AudioPlaybackIntent {
+    static var openAppWhenRun: Bool { false }
     static var title: LocalizedStringResource = "Next Android Track"
     func perform() async throws -> some IntentResult {
         try await runCommand(.next)
@@ -27,6 +30,7 @@ struct NextRemoteMediaIntent: AudioPlaybackIntent {
     }
 }
 struct PreviousRemoteMediaIntent: AudioPlaybackIntent {
+    static var openAppWhenRun: Bool { false }
     static var title: LocalizedStringResource = "Previous Android Track"
     func perform() async throws -> some IntentResult {
         try await runCommand(.previous)
@@ -34,6 +38,7 @@ struct PreviousRemoteMediaIntent: AudioPlaybackIntent {
     }
 }
 struct VolumeDownRemoteMediaIntent: AudioPlaybackIntent {
+    static var openAppWhenRun: Bool { false }
     static var title: LocalizedStringResource = "Lower Android Volume"
     func perform() async throws -> some IntentResult {
         try await runCommand(.volumeDown)
@@ -41,6 +46,7 @@ struct VolumeDownRemoteMediaIntent: AudioPlaybackIntent {
     }
 }
 struct VolumeUpRemoteMediaIntent: AudioPlaybackIntent {
+    static var openAppWhenRun: Bool { false }
     static var title: LocalizedStringResource = "Raise Android Volume"
     func perform() async throws -> some IntentResult {
         try await runCommand(.volumeUp)

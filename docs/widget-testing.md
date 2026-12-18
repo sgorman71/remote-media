@@ -51,3 +51,7 @@ Compare Remote Media alongside News/Calendar/Stocks in dark appearance. The flat
 ## Menu-bar host acceptance
 
 The app runs from the menu-bar speaker icon, without a Dock tile. Close the player window and confirm widget updates/commands continue; use Open Player in the menu to reopen it. Quit Remote Media intentionally stops synchronization. The installed accessory activation policy was verified; end-to-end closed-window widget operation remains for user testing.
+
+## Idle-time window activation regression
+
+Minimize the player, wait several minutes, then press Next in the widget. Confirm the track changes while the player stays minimized. Repeat with the player closed and with each transport/volume button. Repeat after sleep/wake. Confirm the widget background and menu-bar **Open Player** still open the player. Automated tests verify the reopen delegate refuses default presentation and all six command intents keep foreground launch disabled; actual WidgetKit idle-time delivery remains a manual check.

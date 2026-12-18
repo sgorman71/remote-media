@@ -33,6 +33,7 @@ private struct PlayerMenu: View {
 }
 
 struct PlayerView: View {
+    @Environment(\.openWindow) private var openWindow
     @ObservedObject var model: PlayerModel
     @State private var showSettings = false
     @State private var alwaysOnTop = false
@@ -97,6 +98,11 @@ struct PlayerView: View {
         .padding(22).frame(width: 390)
         .background(WindowLevelReader(alwaysOnTop: alwaysOnTop))
         .sheet(isPresented: $showSettings) { connectionSettings }
+        .onOpenURL { url in
+            guard url.scheme == "remotemedia", url.host == "player" else { return }
+            openWindow(id: "player")
+            NSApp.activate(ignoringOtherApps: true)
+        }
     }
 
     private var artwork: some View {
@@ -170,6 +176,9 @@ final class RemoteMediaDelegate: NSObject, NSApplicationDelegate {
             .notice("Bundled Dock icon applied: \(applied)")
         connectionTask = Task { await HostServices.model.run() }
     }
+    // Host-routed widget intents may send a reopen event after idle time.
+    // Keep window presentation explicit (menu action or widget background URL).
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool { false }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
     func applicationWillTerminate(_ notification: Notification) { connectionTask?.cancel() }
 }
