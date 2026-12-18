@@ -12,6 +12,7 @@ public struct MediaState: Codable, Equatable, Sendable {
     public var canSeek: Bool
     public var sampledAt: Date
     public var available: Bool
+    public var volume: Int?
 
     public init(properties: [String: String], now: Date = Date()) throws {
         guard let player = properties["player"], !player.isEmpty,
@@ -32,6 +33,7 @@ public struct MediaState: Codable, Equatable, Sendable {
         canSeek = properties["canSeek"] == "true" && duration > 0
         sampledAt = now
         available = true
+        volume = Int(properties["volume"] ?? "").flatMap { (0...100).contains($0) ? $0 : nil }
     }
 
     public func elapsed(at date: Date) -> Double {
@@ -56,6 +58,7 @@ public struct RemoteDevice: Identifiable, Equatable, Sendable {
 
 public enum MediaCommand: String, Codable, Sendable {
     case play = "Play", pause = "Pause", next = "Next", previous = "Previous"
+    case volumeDown = "VolumeDown", volumeUp = "VolumeUp"
 }
 
 public enum BridgeError: LocalizedError {
@@ -70,4 +73,11 @@ public protocol MediaBridge: Sendable {
     func read(settings: ConnectionSettings) async throws -> MediaState
     func send(_ command: MediaCommand, settings: ConnectionSettings) async throws
     func seek(to seconds: Double, settings: ConnectionSettings) async throws
+}
+
+public enum VolumeStep {
+    public static func target(current: Int, command: MediaCommand) -> Int {
+        let delta = command == .volumeUp ? 1 : command == .volumeDown ? -1 : 0
+        return min(100, max(0, current + delta))
+    }
 }

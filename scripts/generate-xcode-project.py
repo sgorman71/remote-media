@@ -13,10 +13,11 @@ def build(name, ref, **extras): return add(name, 'PBXBuildFile', fileRef=ref, **
 app_files = sorted(str(p.relative_to(r)) for p in (r/'Sources/RemoteMedia').glob('*.swift'))
 widget_files = ['Widgets/RemoteMediaWidget.swift', 'Sources/RemoteMedia/MediaIntents.swift']
 refs = {p: file(p, 'sourcecode.swift') for p in sorted(set(app_files+widget_files))}
+icon_ref = file('packaging/remote-media.icns', 'image.icns')
 app_product = add('app-product', 'PBXFileReference', explicitFileType='wrapper.application', path='Remote Media.app', sourceTree='BUILT_PRODUCTS_DIR')
 widget_product = add('widget-product', 'PBXFileReference', explicitFileType='wrapper.app-extension', path='RemoteMediaWidget.appex', sourceTree='BUILT_PRODUCTS_DIR')
 products = add('products', 'PBXGroup', children=[app_product, widget_product], name='Products', sourceTree='<group>')
-main = add('main', 'PBXGroup', children=list(refs.values())+[products], sourceTree='<group>')
+main = add('main', 'PBXGroup', children=list(refs.values())+[icon_ref,products], sourceTree='<group>')
 pkg = add('package', 'XCLocalSwiftPackageReference', relativePath='.')
 configs = {}
 for target in ['app','widget']:
@@ -28,7 +29,7 @@ for target in ['app','widget']:
             DEVELOPMENT_TEAM='7STVD262V9', CODE_SIGN_STYLE='Manual', CODE_SIGN_IDENTITY='Apple Development',
             CODE_SIGN_ENTITLEMENTS=f'packaging/{target}.entitlements',
             INFOPLIST_FILE='packaging/info.plist' if target=='app' else 'packaging/widget-info.plist',
-            GENERATE_INFOPLIST_FILE='YES', CURRENT_PROJECT_VERSION='2', MARKETING_VERSION='0.2.0',
+            GENERATE_INFOPLIST_FILE='YES', CURRENT_PROJECT_VERSION='3', MARKETING_VERSION='0.3.0',
             SWIFT_OPTIMIZATION_LEVEL='-Onone' if config=='Debug' else '-O',
             LD_RUNPATH_SEARCH_PATHS=['$(inherited)','@executable_path/../Frameworks','@executable_path/../../../../Frameworks'],
             ENABLE_HARDENED_RUNTIME='YES', ENABLE_APP_SANDBOX='NO' if target=='app' else 'YES',
@@ -49,6 +50,7 @@ for target, paths, product in [('widget',widget_files,widget_product),('app',app
     frameworks=add(target+'frameworks','PBXFrameworksBuildPhase',buildActionMask='2147483647',files=[package_build],runOnlyForDeploymentPostprocessing='0')
     phases=[sources,frameworks]; deps=[]
     if target=='app':
+        phases.append(add('app-resources','PBXResourcesBuildPhase',buildActionMask='2147483647',files=[build('app-icon',icon_ref)],runOnlyForDeploymentPostprocessing='0'))
         copy=add('embed','PBXCopyFilesBuildPhase',buildActionMask='2147483647',dstPath='',dstSubfolderSpec='13',files=[build('widget-embed',widget_product,settings={'ATTRIBUTES':['RemoveHeadersOnCopy']})],name='Embed App Extensions',runOnlyForDeploymentPostprocessing='0')
         phases.append(copy)
         proxy=add('proxy','PBXContainerItemProxy',containerPortal=key('project'),proxyType='1',remoteGlobalIDString=target_ids['widget'],remoteInfo='RemoteMediaWidget')

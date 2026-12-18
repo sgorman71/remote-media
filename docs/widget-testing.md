@@ -21,3 +21,15 @@ The user elected to perform desktop widget interaction tests. Computer Use acces
 8. Check both layouts for clipping, unwanted app activation and delayed state changes.
 
 Record observed issues before claiming widget acceptance. Long-duration refresh budgets, network loss, sleep/wake, reboot and other devices remain unverified.
+
+## Refinement acceptance
+
+The user supplied a screenshot confirming the first widget's artwork, details and progress rendering. They observed an artwork-update delay. The new 0.3.0 build adds the black background, full-height left artwork and right-side details/progress/controls, plus an app icon. Verify layout at both sizes, app icon in Dock/gallery, late artwork behavior and one-step volume buttons. Rendering of the revised layout and the actual widget volume buttons has not been independently exercised through Computer Use.
+
+The opt-in core integration test is:
+
+```sh
+REMOTE_MEDIA_LIVE_VOLUME=1 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test --filter WidgetTests/testLiveR9VolumeWhenRequested
+```
+
+It uses the sole paired reachable device, lowers volume one step (raises if already at zero), and restores the starting value. Use only with the intended R9 connected. If it fails, inspect the R9 volume before retrying.

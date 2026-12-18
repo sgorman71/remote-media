@@ -4,7 +4,7 @@ A native SwiftUI mini-player that controls media playing on an Android device fr
 
 ## App and desktop widget
 
-The app provides album artwork, title/artist/album, elapsed time/duration, seeking, previous/play/pause/next, connection status, and optional always-on-top. Medium and large desktop widgets provide artwork, now-playing details, date-based progress and previous/play/pause/next buttons. The app uses an already paired KDE Connect daemon and never launches another daemon.
+The app provides album artwork, title/artist/album, elapsed time/duration, seeking, previous/play/pause/next, connection status, and optional always-on-top. Medium and large desktop widgets use a black background, tall artwork on the left, and now-playing details, date-based progress, playback controls and one-step volume buttons on the right. The app uses an already paired KDE Connect daemon and never launches another daemon.
 
 ## Requirements
 
@@ -42,14 +42,20 @@ The widget-enabled build is installed at `/Applications/Remote Media.app` on the
 1. Launch Remote Media and confirm the app displays the R9 track.
 2. Right-click the desktop and choose Edit Widgets.
 3. Search for Remote Media and add its medium or large widget.
-4. Use the center button for play/pause and the side buttons for previous/next.
+4. Use the large center button for play/pause, adjacent buttons for previous/next, and outer speaker −/+ buttons for one R9 media-volume step per press.
 
 The widget background opens the app. Its progress bar is a display, not a draggable seek control; use the app slider to seek. Controls use AudioPlaybackIntent to run in the host process. If the Android session disappears, start playback on Android to restore it.
 
 See [widget testing](docs/widget-testing.md) for the pending manual acceptance checks.
+
+## App icon
+
+The original speaker-and-remote icon is bundled as `packaging/remote-media.icns`. Reproduce it with `./scripts/generate-icon.sh`; it uses AppKit, Python standard library and iconutil with no new dependencies.
 
 ## Known limitations
 
 The initial backend uses `dbus-send` text output rather than a native D-Bus library. It polls once per second, interpolating position between samples. It relies on KDE Connect's own timing extrapolation. Symfonium may remove its paused media session; stale content remains visible but controls are disabled until playback is started on Android. Reconnect supports socket rediscovery but does not restart KDE Connect. Widget refresh is system scheduled, not a persistent per-second process. Host reload requests occur on meaningful state changes and at most every two minutes for a heartbeat; the system may delay them. A five-minute snapshot expiry disables stale controls. Long-run refresh-budget behavior is not verified.
 
 See [tools](docs/tooling.md), [POC findings](docs/poc-results.md), and [validation](docs/validation.md).
+
+Artwork reloads coalesce a track change with its artwork for up to 0.8 seconds after first observation; a late artwork arrival requests another reload. WidgetKit still controls delivery latency. KDE Connect can temporarily retain a stale volume value after native R9 knob/button changes; one-step buttons use the reported remote level, wait for acknowledgement, and are serialized within the host intent bridge. No automatic volume changes are made during polling.

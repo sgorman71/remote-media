@@ -35,3 +35,5 @@ Upstream references:
 The certificate display-name suffix is not its team identifier: the verified certificate OU is `7STVD262V9`. macOS team-prefixed App Groups do not require an iOS provisioning profile. No private keys or credentials are stored in the repository.
 
 Xcode emits existing CoreDevice/CoreSimulator compatibility diagnostics on this machine. These did not prevent the successful native macOS Debug build; simulator targets are outside scope.
+
+Icon generation: `scripts/generate-icon.swift` uses AppKit vector drawing; `scripts/generate-icon.sh` builds exact 16–1024 pixel PNG representations and calls macOS iconutil. The resulting original ICNS resource is embedded by Xcode. No image-generation service or new package is required.

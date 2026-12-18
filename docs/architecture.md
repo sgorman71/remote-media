@@ -20,7 +20,7 @@ Both targets use the macOS team-prefixed App Group `7STVD262V9.remote-media`. Th
 
 `MediaProvider` reads snapshots and supplies a future expiry entry. Widgets show metadata and date-based progress while playing; paused/unavailable progress is fixed. Five-minute snapshot expiry marks stale content unavailable. The host publishes each poll, but requests timeline reloads only for track/artwork/state changes, meaningful seek corrections or a two-minute heartbeat. WidgetKit retains scheduling discretion and may delay refreshes.
 
-Shared `AudioPlaybackIntent` types are compiled into app and extension. Apple routes them to the host process for execution; the extension's conditional implementation rejects execution rather than launching a child process. The host rechecks the selected media session, sends the command and publishes refreshed state. No settings or D-Bus executable is run in the widget process. End-to-end widget button execution remains pending user acceptance testing.
+Shared `AudioPlaybackIntent` types are compiled into app and extension. Apple routes them to the host process for execution; the extension's conditional implementation rejects execution rather than launching a child process. The host rechecks the selected media session, sends the command and publishes refreshed state. No settings or D-Bus executable is run in the widget process. The user confirmed widget rendering and observed track/artwork updates in the first installed widget. Updated layout and volume-button interaction remain pending user acceptance testing.
 
 The app delegate owns the connection task independently of windows. Closing a window keeps synchronization alive; quitting the app stops it. No login service or KDE Connect daemon is started. Widget background taps use the app URL scheme. The progress bar does not seek; seeking remains in the mini-player.
 
@@ -29,3 +29,11 @@ The app delegate owns the connection task independently of windows. Closing a wi
 The implementation uses Apple frameworks and the existing KDE Connect installation. No third-party source was copied into this repository. Protocol/API behavior was informed by KDE Connect documentation and runtime introspection. GPL-licensed upstream code would require an explicit reuse/license decision; AirSync's modified-build restrictions make it unsuitable as an assumed reusable base.
 
 The widget-enabled development app and extension use the existing Apple Development identity; only the host is unsandboxed. Its chosen local executable runs with user privileges. Settings are local configuration, not credentials. The app does not read messages, contacts, or other KDE Connect plugins.
+
+## Widget refinement
+
+The medium layout reserves the full available content height for the artwork on the left. The right side contains title/artist/album, progress/time and five controls (volume down, previous, play/pause, next, volume up). The large widget uses the same split with a proportional artwork column. Artwork fills its column and can crop in a tall large widget. Background is explicitly black and not removable; primary content is white with subdued white secondary text.
+
+`WidgetReloadPolicy` defers the first new-track reload for at most 0.8 seconds if artwork is still missing or unchanged. New artwork releases that reload immediately; missing artwork cannot defer metadata indefinitely. A later artwork arrival still reloads. Host intents poll briefly before completing so WidgetKit's post-interaction reload sees fresher artwork. Scheduling delays remain under WidgetKit's control.
+
+Optional volume in MediaState preserves older JSON snapshots. New volume intents share one host bridge actor, set a single bounded ±1 unit, and wait up to one second for remote acknowledgement before another volume command on that bridge. R9's Android media scale is 0–100; native one-button and KDE one-unit changes both moved media volume by one. External native volume changes may leave KDE's cached level temporarily stale; a native relative-volume transport is not exposed by this D-Bus API. This known limitation remains when alternating native and widget volume controls.

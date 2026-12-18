@@ -29,46 +29,63 @@ struct MediaWidgetView: View {
     private var available: Bool { state?.available == true }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top, spacing: 12) {
-                artwork.frame(width: family == .systemLarge ? 120 : 76,
-                              height: family == .systemLarge ? 120 : 76)
-                    .clipShape(RoundedRectangle(cornerRadius: 9))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(state?.title.isEmpty == false ? state!.title : "Remote Media")
-                        .font(.headline).lineLimit(2)
-                    Text(state?.artist ?? "Start playback on Android")
-                        .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
-                    Text(state?.album ?? "").font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                    if !available {
-                        Text("Open Remote Media to reconnect").font(.caption2).foregroundStyle(.secondary)
+        GeometryReader { geometry in
+            let artWidth = family == .systemLarge ? geometry.size.width * 0.43 : geometry.size.height
+            HStack(spacing: 12) {
+                artwork.frame(width: artWidth, height: geometry.size.height)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .accessibilityLabel("Album artwork")
+                VStack(alignment: .leading, spacing: family == .systemLarge ? 12 : 5) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(state?.title.isEmpty == false ? state!.title : "Remote Media")
+                            .font(.headline).lineLimit(2)
+                        Text(state?.artist ?? "Start playback on Android")
+                            .font(.caption).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
+                        Text(state?.album ?? "").font(.caption2).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
                     }
-                }
+                    Spacer(minLength: 0)
+                    progress
+                    controls
+                    if !available {
+                        Text("Open app to reconnect").font(.caption2).foregroundStyle(.white.opacity(0.7))
+                    }
+                }.frame(maxWidth: .infinity, alignment: .leading)
             }
-            if family == .systemLarge { Spacer(minLength: 0) }
-            progress
-            HStack(spacing: 28) {
-                Spacer(minLength: 0)
-                Button(intent: PreviousRemoteMediaIntent()) {
-                    Image(systemName: "backward.end.fill")
-                }.accessibilityLabel("Previous track")
-                if state?.isPlaying == true && available {
-                    Button(intent: PauseRemoteMediaIntent()) {
-                        Image(systemName: "pause.fill")
-                    }.accessibilityLabel("Pause")
-                } else {
-                    Button(intent: PlayRemoteMediaIntent()) {
-                        Image(systemName: "play.fill")
-                    }.accessibilityLabel("Play")
-                }
-                Button(intent: NextRemoteMediaIntent()) {
-                    Image(systemName: "forward.end.fill")
-                }.accessibilityLabel("Next track")
-                Spacer(minLength: 0)
-            }.buttonStyle(.plain).font(.title3).disabled(!available)
         }
-        .containerBackground(.fill.tertiary, for: .widget)
+        .foregroundStyle(.white)
+        .containerBackground(.black, for: .widget)
         .widgetURL(URL(string: "remotemedia://player"))
+    }
+    private var controls: some View {
+        HStack(spacing: 0) {
+            Button(intent: VolumeDownRemoteMediaIntent()) {
+                Image(systemName: "speaker.minus.fill").font(.system(size: 13))
+                    .frame(maxWidth: .infinity, minHeight: 30)
+            }.accessibilityLabel("Volume down one step").disabled(state?.volume == nil || state?.volume == 0)
+            Button(intent: PreviousRemoteMediaIntent()) {
+                Image(systemName: "backward.end.fill").font(.system(size: 15))
+                    .frame(maxWidth: .infinity, minHeight: 30)
+            }.accessibilityLabel("Previous track")
+            if state?.isPlaying == true && available {
+                Button(intent: PauseRemoteMediaIntent()) {
+                    Image(systemName: "pause.fill").font(.system(size: 16, weight: .semibold))
+                        .frame(width: 32, height: 32).background(.white.opacity(0.17), in: Circle())
+                }.accessibilityLabel("Pause")
+            } else {
+                Button(intent: PlayRemoteMediaIntent()) {
+                    Image(systemName: "play.fill").font(.system(size: 16, weight: .semibold))
+                        .frame(width: 32, height: 32).background(.white.opacity(0.17), in: Circle())
+                }.accessibilityLabel("Play")
+            }
+            Button(intent: NextRemoteMediaIntent()) {
+                Image(systemName: "forward.end.fill").font(.system(size: 15))
+                    .frame(maxWidth: .infinity, minHeight: 30)
+            }.accessibilityLabel("Next track")
+            Button(intent: VolumeUpRemoteMediaIntent()) {
+                Image(systemName: "speaker.plus.fill").font(.system(size: 13))
+                    .frame(maxWidth: .infinity, minHeight: 30)
+            }.accessibilityLabel("Volume up one step").disabled(state?.volume == nil || state?.volume == 100)
+        }.buttonStyle(.plain).disabled(!available)
     }
     @ViewBuilder private var artwork: some View {
         if let file = entry.snapshot?.artworkFile, let url = SharedStore().artworkURL(named: file),
@@ -92,14 +109,14 @@ struct MediaWidgetView: View {
                     Text(timerInterval: start...max(start, end), countsDown: false)
                     Spacer()
                     Text(duration(state.duration))
-                }.font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                }.font(.caption2.monospacedDigit()).foregroundStyle(.white.opacity(0.65))
             } else {
                 ProgressView(value: state.elapsed(at: entry.date), total: max(1, state.duration))
                 HStack {
                     Text(duration(state.elapsed(at: entry.date)))
                     Spacer()
                     Text(duration(state.duration))
-                }.font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                }.font(.caption2.monospacedDigit()).foregroundStyle(.white.opacity(0.65))
             }
         } else {
             ProgressView(value: 0).labelsHidden()
@@ -118,7 +135,8 @@ struct RemoteMediaWidget: Widget {
             MediaWidgetView(entry: entry)
         }
         .configurationDisplayName("Remote Media")
-        .description("Now playing and controls for your Android device.")
+        .description("Artwork, now playing, playback and volume controls for Android.")
+        .containerBackgroundRemovable(false)
         .supportedFamilies([.systemMedium, .systemLarge])
     }
 }

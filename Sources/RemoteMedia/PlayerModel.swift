@@ -17,7 +17,7 @@ final class PlayerModel: ObservableObject {
     private var artworkKey = ""
     private var generation = 0
     private var commandInFlight = false
-    private var lastWidgetReload: WidgetSnapshot?
+    private var widgetReloadPolicy = WidgetReloadPolicy()
 
     init(bridge: any MediaBridge = KDEConnectBridge(), store: SharedStore = SharedStore()) {
         self.bridge = bridge
@@ -71,6 +71,15 @@ final class PlayerModel: ObservableObject {
         }
     }
 
+    func refreshAfterWidgetCommand() async {
+        // Capture metadata and late artwork before the intent completes, when
+        // WidgetKit performs its own post-interaction timeline reload.
+        for _ in 0..<5 {
+            await refresh()
+            try? await Task.sleep(for: .milliseconds(200))
+        }
+    }
+
     func send(_ command: MediaCommand) async {
         await perform { bridge, settings in try await bridge.send(command, settings: settings) }
     }
@@ -102,9 +111,8 @@ final class PlayerModel: ObservableObject {
     private func publishWidget(_ state: MediaState) {
         do {
             let payload = try store.publishWidget(state: state)
-            if payload.needsReload(comparedTo: lastWidgetReload, at: Date()) {
+            if widgetReloadPolicy.shouldReload(payload, at: Date()) {
                 WidgetCenter.shared.reloadTimelines(ofKind: WidgetSnapshot.kind)
-                lastWidgetReload = payload
             }
         } catch { status = "Widget sync failed: " + error.localizedDescription }
     }

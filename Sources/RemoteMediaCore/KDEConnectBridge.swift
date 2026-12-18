@@ -42,8 +42,21 @@ public actor KDEConnectBridge: MediaBridge {
     }
 
     public func send(_ command: MediaCommand, settings: ConnectionSettings) throws {
-        _ = try read(settings: settings)
+        let state = try read(settings: settings)
         let bus = try resolveBus(settings)
+        if command == .volumeDown || command == .volumeUp {
+            guard let current = state.volume else { throw BridgeError.unavailable("Remote volume is unavailable.") }
+            let target = VolumeStep.target(current: current, command: command)
+            guard target != current else { return }
+            try set(settings, bus: bus, path: mediaPath(settings), property: "volume", value: "variant:int32:\(target)")
+            // Wait for acknowledgement on this actor's background executor so rapid
+            // widget presses use the previous press's confirmed value.
+            for _ in 0..<20 {
+                Thread.sleep(forTimeInterval: 0.05)
+                if try read(settings: settings).volume == target { return }
+            }
+            throw BridgeError.unavailable("Volume acknowledgement timed out. Check the R9 before retrying.")
+        }
         _ = try request(settings, bus: bus, path: mediaPath(settings),
             method: mediaInterface + ".sendAction", extras: ["string:" + command.rawValue])
     }

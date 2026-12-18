@@ -33,20 +33,30 @@ struct PreviousRemoteMediaIntent: AudioPlaybackIntent {
         return .result()
     }
 }
+struct VolumeDownRemoteMediaIntent: AudioPlaybackIntent {
+    static var title: LocalizedStringResource = "Lower Android Volume"
+    func perform() async throws -> some IntentResult {
+        try await runCommand(.volumeDown)
+        return .result()
+    }
+}
+struct VolumeUpRemoteMediaIntent: AudioPlaybackIntent {
+    static var title: LocalizedStringResource = "Raise Android Volume"
+    func perform() async throws -> some IntentResult {
+        try await runCommand(.volumeUp)
+        return .result()
+    }
+}
+#if !REMOTE_MEDIA_WIDGET
+private let intentBridge = KDEConnectBridge()
+#endif
 private func runCommand(_ command: MediaCommand) async throws {
     #if REMOTE_MEDIA_WIDGET
     throw BridgeError.unavailable("Open Remote Media to control Android playback.")
     #else
     let store = SharedStore()
     try store.migrateLegacySettingsIfNeeded()
-    let bridge = KDEConnectBridge()
-    let settings = store.settings()
-    try await bridge.send(command, settings: settings)
-    try await Task.sleep(for: .milliseconds(250))
-    if let state = try? await bridge.read(settings: settings) {
-        try store.save(state: state)
-        try store.publishWidget(state: state)
-    }
-    WidgetCenter.shared.reloadTimelines(ofKind: WidgetSnapshot.kind)
+    try await intentBridge.send(command, settings: store.settings())
+    await HostServices.model.refreshAfterWidgetCommand()
     #endif
 }

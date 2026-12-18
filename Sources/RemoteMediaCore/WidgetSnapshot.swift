@@ -27,8 +27,34 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         return state.player != old.state.player || state.title != old.state.title
             || state.artist != old.state.artist || state.album != old.state.album
             || artworkFile != old.artworkFile || state.duration != old.state.duration
+            || state.volume != old.state.volume
             || state.isPlaying != old.state.isPlaying || state.available != old.state.available
             || abs(state.elapsed(at: date) - old.state.elapsed(at: date)) > 3
             || date.timeIntervalSince(old.publishedAt) >= 120
+    }
+}
+
+// Coalesce a new track and its asynchronously transferred artwork into one reload.
+// A bounded delay retains metadata responsiveness when artwork is unavailable.
+public struct WidgetReloadPolicy: Sendable {
+    public private(set) var lastReload: WidgetSnapshot?
+    private var pendingTrack: String?
+    private var pendingSince: Date?
+    public init() {}
+    public mutating func shouldReload(_ snapshot: WidgetSnapshot, at now: Date) -> Bool {
+        let identity = [snapshot.state.title, snapshot.state.artist, snapshot.state.album].joined(separator: "\u{0}")
+        if let old = lastReload {
+            let oldIdentity = [old.state.title, old.state.artist, old.state.album].joined(separator: "\u{0}")
+            if identity != oldIdentity && snapshot.state.available {
+                if pendingTrack != identity { pendingTrack = identity; pendingSince = now }
+                let artworkPending = snapshot.artworkFile == nil || snapshot.artworkFile == old.artworkFile
+                if artworkPending && now.timeIntervalSince(pendingSince ?? now) < 0.8 { return false }
+            }
+        }
+        guard snapshot.needsReload(comparedTo: lastReload, at: now) else { return false }
+        lastReload = snapshot
+        pendingTrack = nil
+        pendingSince = nil
+        return true
     }
 }

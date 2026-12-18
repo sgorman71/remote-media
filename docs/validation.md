@@ -36,3 +36,11 @@ Long-duration progress drift, actual network-loss recovery, Mac sleep/wake, R9 r
 - Direct shell inspection of the protected App Group container was denied by macOS. Host publication reports no sync error, but independent filesystem inspection was not completed.
 - Actual desktop widget rendering, button routing and both layouts remain pending user testing. Notification Center Computer Use access was denied; the user elected to test the widget personally. Follow `docs/widget-testing.md`.
 - Playback remains running for user testing. No extra KDE Connect daemon was started.
+
+## Widget refinement, version 0.3.0
+
+- Release arm64 app/extension build, signature verification, Info.plist/project validation, and whitespace checks pass. The first icon-generation compile used the wrong transform API; corrected to NSAffineTransform. The missing-icon build failure is resolved.
+- Default suite: 13 tests, one opt-in hardware test skipped, zero failures. New tests cover bounded artwork coalescing, late artwork reloads, single volume steps/bounds, volume parsing and decoding old snapshots without volume.
+- The opt-in live R9 volume test passed separately through KDEConnectBridge: one-step change acknowledged and starting level restored. Android dumpsys confirmed media volume afterward. Native R9 down-button test changed 16 → 15; restored by one up press. Native volume changes did not immediately update KDE's cached value; this limitation is documented.
+- The generated 512-pixel app icon was visually inspected. App icon bundles exact representations from 16 to 1024 pixels.
+- Revised widget layout/black background and actual widget volume-button interactions remain for user acceptance. WidgetKit refresh latency cannot be eliminated by host reload requests.
