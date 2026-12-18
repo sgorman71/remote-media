@@ -47,3 +47,7 @@ The hardware test queues two down presses immediately (up if near zero), verifie
 ## Background comparison (0.3.2)
 
 Compare Remote Media alongside News/Calendar/Stocks in dark appearance. The flat black fill is replaced by a subtle vertical charcoal-to-near-black gradient, retaining the system border. Exact visual matching remains for user confirmation on the desktop.
+
+## Menu-bar host acceptance
+
+The app runs from the menu-bar speaker icon, without a Dock tile. Close the player window and confirm widget updates/commands continue; use Open Player in the menu to reopen it. Quit Remote Media intentionally stops synchronization. The installed accessory activation policy was verified; end-to-end closed-window widget operation remains for user testing.

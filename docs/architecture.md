@@ -51,3 +51,7 @@ Commands live in memory, not a persistent replay log. Quitting the host discards
 Finder successfully loaded the ICNS, and NSRunningApplication reported the correct installed bundle/icon, but the user still observed a generic Dock tile after full restarts. This does not establish the exact Dock-side root cause. The host now explicitly resolves CFBundleIconFile from its own bundle and assigns the valid image to NSApplication.applicationIconImage in applicationDidFinishLaunching. Missing metadata/resources do not overwrite the existing icon. The widget has no startup icon override.
 
 The assignment is logged under subsystem `com.sgorman71.remote-media`, category `Startup`, as a success Boolean. This confirms app-side execution, not the final Dock rendering. The image remains bundled for Finder, Launch Services and initial launch presentation.
+
+## Menu-bar lifecycle (0.4.0)
+
+The signed host declares LSUIElement and runs with accessory activation policy, without a Dock tile. A SwiftUI MenuBarExtra provides Open Player and Quit Remote Media. The player uses a named WindowGroup so the menu can reopen it. The application delegate retains the connection task independently of windows and declines termination when the last window closes. Quitting the host terminates its polling and in-memory command queue; no separate daemon/login item is installed.

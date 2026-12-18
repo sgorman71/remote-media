@@ -7,12 +7,28 @@ struct RemoteMediaApp: App {
     @NSApplicationDelegateAdaptor(RemoteMediaDelegate.self) private var delegate
     @StateObject private var model = HostServices.model
     var body: some Scene {
-        WindowGroup("Remote Media") {
+        WindowGroup("Remote Media", id: "player") {
             PlayerView(model: model)
 
         }
         .defaultSize(width: 390, height: 530)
         .windowResizability(.contentSize)
+        MenuBarExtra("Remote Media", systemImage: "hifispeaker.fill") {
+            PlayerMenu()
+        }
+    }
+}
+
+private struct PlayerMenu: View {
+    @Environment(\.openWindow) private var openWindow
+    var body: some View {
+        Button("Open Player") {
+            openWindow(id: "player")
+            NSApp.activate(ignoringOtherApps: true)
+        }
+        Text("Keep running for widget controls").font(.caption)
+        Divider()
+        Button("Quit Remote Media") { NSApp.terminate(nil) }
     }
 }
 

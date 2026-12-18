@@ -1,73 +1,149 @@
 # Remote Media
 
-A native SwiftUI mini-player that controls media playing on an Android device from a Mac. Audio stays on Android. The initial supported setup is this Mac, a FiiO R9 running Android 12, and Symfonium; device identifiers and player names are configurable for future compatibility.
+Control music playing on an Android device from a native macOS mini-player and desktop widget. **Audio stays on Android**; the Mac displays artwork and playback information and sends remote commands.
 
-## App and desktop widget
+The app runs in the **menu bar**, with no Dock icon. Close the player window to keep controls available through the widget. Use the menu-bar speaker icon → **Open Player** to reopen it, or **Quit Remote Media** to stop the host.
 
-The app provides album artwork, title/artist/album, elapsed time/duration, seeking, previous/play/pause/next, connection status, and optional always-on-top. Medium and large desktop widgets use a subtle charcoal-to-near-black gradient background, tall artwork on the left, and now-playing details, date-based progress, playback controls and one-step volume buttons on the right. The app uses an already paired KDE Connect daemon and never launches another daemon.
+![Remote Media desktop widget with artwork, playback progress and controls](docs/screenshots/desktop-widget.png)
 
-## Requirements
+## Intended use and compatibility
 
-- macOS 14+ as a build target; hardware validation currently covers this Mac only.
-- Full Xcode (tested with 27.3 / Swift 6.4.4) and an Apple Development signing identity.
-- This local Xcode project targets arm64 only, under team `7STVD262V9`. Other teams must change the project settings, App Group entitlements and Info.plist group identifiers together.
-- KDE Connect on Mac and Android, paired and reachable on the same local network.
-- Android KDE Connect Media Player Control enabled with notification-listener access.
-- Homebrew `dbus` providing `/opt/homebrew/bin/dbus-send`; adjust the path in Connection settings for other installations.
+Built initially for an Apple Silicon Mac controlling **Symfonium on a FiiO R9 running Android 12**. Device and player selection are configurable, and the shared core is designed to accommodate more Android players later. Other hardware/player combinations are not yet validated.
 
-Current POC tools: KDE Connect Mac 26.08.2, Android 1.37.6, D-Bus 1.16.6. ADB 37.0.3 is diagnostic-only, not required by the app.
+This is a local development prototype, not a standalone audio player or a replacement Android app. It uses Android's MediaSession through KDE Connect. It does not require Symfonium's private data, root access, screen mirroring, or audio forwarding.
 
-## Build, test, run
+## Features
+
+- Artwork, track title, artist, album, elapsed time and duration.
+- Previous, play/pause and next from the app and widget.
+- Seeking and optional always-on-top in the mini-player.
+- One-step volume −/+ in the widget, verified against the R9's 0–100 media-volume scale.
+- Medium and large widgets with a charcoal gradient, tall artwork and date-based progress.
+- Host command queue for rapid delivered presses, with receipt/completion/failure diagnostics.
+- Menu-bar access while the player window is closed.
+
+<img src="docs/screenshots/mini-player.png" alt="Remote Media mini-player showing album artwork, a seek slider and transport controls" width="390">
+
+Screenshots supplied by the project owner show the mini-player and desktop widget; displayed music artwork belongs to its respective owners.
+
+## Dependencies
+
+| Dependency | Where | Purpose |
+|---|---|---|
+| KDE Connect | Mac **and** Android | Paired, encrypted local-network transport; exposes Android media metadata, artwork and controls |
+| D-Bus (`dbus-send`) | Mac | Communicates with the already running KDE Connect daemon |
+| Android media player with MediaSession support | Android | Publishes now-playing information and accepts controls; Symfonium is the tested player |
+| Full Xcode and Apple Development signing identity | Build machine | Builds/signs the native app and sandboxed WidgetKit extension |
+| Swift / Swift Package Manager | Included with Xcode | Compiles the shared core/app and runs tests; no external Swift packages |
+| Python 3 | Build tooling | Regenerates the committed Xcode project; standard library only |
+| AppKit, SwiftUI, WidgetKit, App Intents, Foundation, Combine, CryptoKit | macOS SDK | Native UI, desktop widget, host-routed commands, state and artwork storage |
+
+**ADB is optional and used only for development diagnostics and hardware tests. The app does not use ADB at runtime.** Homebrew is a convenient installer, not an app runtime dependency. Icon generation uses the macOS `iconutil` tool and AppKit.
+
+Current validated tools: Xcode 27.3 / Swift 6.4.4, KDE Connect Mac 26.08.2, KDE Connect Android 1.37.6, and D-Bus 1.16.6. Deployment target is macOS 14, but this repository currently builds **arm64 only**, and testing covers the development Mac rather than every macOS 14+ system. See [tooling](docs/tooling.md).
+
+## Set up KDE Connect first
+
+1. Install KDE Connect on the Mac and Android device from the [official download page](https://kdeconnect.kde.org/download.html). Pair the devices over a reachable local network. The tested R9 uses Ethernet; Wi-Fi is also supported by KDE Connect.
+2. On Android, enable KDE Connect's **Media Player Control** plugin and grant notification-listener access so it can discover media sessions. Remote Media does not need contacts, SMS, microphone or camera access.
+3. Install D-Bus on the Mac. For Homebrew installations:
+
+   ```sh
+   brew install --cask kde-connect
+   brew install dbus
+   ```
+
+4. Start the paired Mac KDE Connect instance. Avoid launching duplicate daemons. Remote Media does not start, stop, install or pair KDE Connect for you.
+5. Start playback in Symfonium on the R9.
+
+## Build and run
+
+There is no downloadable signed release yet. Build from source with full Xcode:
+
+```sh
+git clone https://github.com/sgorman71/remote-media.git
+cd remote-media
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+swift test
+swift build
+```
+
+The committed signing setup belongs to the development machine. **To build under another Apple Developer team**, update these together:
+
+- `scripts/generate-xcode-project.py`: `DEVELOPMENT_TEAM` and bundle identifiers as appropriate.
+- `packaging/app.entitlements` and `packaging/widget.entitlements`: use your team-prefixed App Group identifier.
+- `packaging/info.plist` and `packaging/widget-info.plist`: match `RemoteMediaAppGroup` to that identifier.
+
+Then regenerate and build:
+
+```sh
+python3 scripts/generate-xcode-project.py
+./scripts/build-app.sh
+open '.build-output/xcode/Build/Products/Release/Remote Media.app'
+```
+
+Or open `RemoteMedia.xcodeproj` in Xcode, choose **RemoteMedia → My Mac**, and build. The Xcode build embeds the widget extension; the SwiftPM executable alone does not package a widget. No third-party project generator is needed. Do not commit signing credentials, private keys or provisioning profiles.
+
+For regular use, install the **complete app bundle** in `/Applications` and launch that copy. The host is unsandboxed for local D-Bus access; the widget is sandboxed. This is a development build, not a notarized App Store distribution.
+
+## Connect and use the widget
+
+1. Open Remote Media from Applications or its menu-bar speaker icon.
+2. In Connection settings, select the paired Android device and enter the KDE Connect player name, normally `Symfonium`. A sole reachable paired device is selected automatically.
+3. The default `dbus-send` path is `/opt/homebrew/bin/dbus-send`. Change it for another Homebrew prefix or installation. Leave the D-Bus address blank for automatic socket discovery.
+4. Confirm artwork and playback details appear in the mini-player.
+5. Right-click the desktop → **Edit Widgets** → **Remote Media**, then add the medium or large widget.
+
+**Keep both Remote Media and the paired KDE Connect instance running.** Remote Media stays in the menu bar when its player window closes. Quitting it stops updates and commands. It does not install a login item or auto-start service.
+
+The widget's center control plays/pauses; adjacent controls select previous/next; outer speaker controls change volume. The widget progress bar is read-only—seek in the mini-player. Tapping the widget background opens the player.
+
+## Architecture and local data
+
+```text
+Android player → Android MediaSession → KDE Connect Android
+    ↔ paired local-network connection ↔ KDE Connect Mac
+    ↔ local D-Bus ↔ Remote Media host → shared snapshots/artwork → WidgetKit
+```
+
+Widget button intents run in the host process. Each accepted press enters a FIFO command queue; the widget extension does not spawn `dbus-send` or maintain its own persistent network connection.
+
+Settings, snapshots and content-addressed artwork live in the configured App Group container. The development identifier is `7STVD262V9.remote-media`. Existing settings are migrated once from `~/Library/Application Support/RemoteMedia/`. No music files or audio streams are copied to the Mac by Remote Media.
+
+## Current limitations
+
+- WidgetKit controls rendering/reload timing. Track details and artwork can arrive later than in the app; instant synchronization is not guaranteed. Snapshots expire after five minutes without host publication.
+- KDE Connect can report stale volume after native R9 knob/button changes. Widget volume steps use that reported level, so alternating native and widget controls can produce a jump to a cached value. This remains unresolved.
+- Symfonium may remove a paused media session. Restart playback on Android to restore unavailable controls.
+- The host polls once per second and relies partly on KDE Connect's progress extrapolation. Long-running drift, refresh budgets, sleep/wake, reboot and network-loss recovery are not comprehensively validated.
+- The queue preserves presses after host acceptance. It cannot recover clicks WidgetKit never delivers, and pending in-memory commands are discarded on app exit.
+- Only the current Apple Silicon Mac / R9 / Symfonium combination has been tested. Other players may publish incomplete metadata or different control capabilities.
+
+## Development and troubleshooting
 
 ```sh
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 swift test
 swift build
 ./scripts/build-app.sh
-open '.build-output/xcode/Build/Products/Release/Remote Media.app'
 ```
 
-Open `RemoteMedia.xcodeproj` in Xcode and choose the RemoteMedia scheme / My Mac. The signed Xcode build embeds the WidgetKit extension. `Package.swift` remains the core unit-test and app-only SwiftPM build path; it does not package a widget. The build script uses the existing Apple Development identity. The host is unsandboxed for local D-Bus access; the widget is sandboxed. This is a local development distribution, not an App Store build.
+Opt-in R9 tests change volume and restore the starting level; use them only with the intended sole paired reachable device:
 
-The committed Xcode project is reproducible with `python3 scripts/generate-xcode-project.py`; no third-party project generator is required. The script is the source of truth for target/build settings.
+```sh
+REMOTE_MEDIA_LIVE_VOLUME=1 swift test --filter CommandQueueTests/testLiveR9TwoPressBurstWhenRequested
+```
 
-Start playback in Symfonium, open the app, and use Connection settings to select the paired device and player name. A sole reachable paired device is selected automatically. Leave the D-Bus address empty for discovery; an explicit address is available for troubleshooting. Existing KDE Connect pairing is reused; the app does not install tools or manage daemons.
-
-The signed app migrates existing connection settings once from `~/Library/Application Support/RemoteMedia/` into `~/Library/Group Containers/7STVD262V9.remote-media/RemoteMedia/`. Shared snapshots and content-addressed artwork are written atomically there. The host reads KDE Connect's artwork cache; the extension reads only the shared copies. No audio or library is downloaded by this app.
-
-## Add the desktop widget
-
-The widget-enabled build is installed at `/Applications/Remote Media.app` on the current Mac. Keep Remote Media and the paired KDE Connect instance running. Closing the player window leaves its connection active; quitting the app stops synchronization.
-
-1. Launch Remote Media and confirm the app displays the R9 track.
-2. Right-click the desktop and choose Edit Widgets.
-3. Search for Remote Media and add its medium or large widget.
-4. Use the large center button for play/pause, adjacent buttons for previous/next, and outer speaker −/+ buttons for one R9 media-volume step per press.
-
-The widget background opens the app. Its progress bar is a display, not a draggable seek control; use the app slider to seek. Controls use AudioPlaybackIntent to run in the host process. If the Android session disappears, start playback on Android to restore it.
-
-See [widget testing](docs/widget-testing.md) for the pending manual acceptance checks.
-
-## App icon
-
-The original speaker-and-remote icon is bundled as `packaging/remote-media.icns`. At startup, the host explicitly assigns the declared bundled image to AppKit’s running application icon so Dock/Switcher display does not depend solely on static bundle registration. If the icon is missing or invalid, the existing runtime icon is preserved. Reproduce it with `./scripts/generate-icon.sh`; it uses AppKit, Python standard library and iconutil with no new dependencies.
-
-## Known limitations
-
-The initial backend uses `dbus-send` text output rather than a native D-Bus library. It polls once per second, interpolating position between samples. It relies on KDE Connect's own timing extrapolation. Symfonium may remove its paused media session; stale content remains visible but controls are disabled until playback is started on Android. Reconnect supports socket rediscovery but does not restart KDE Connect. Widget refresh is system scheduled, not a persistent per-second process. Host reload requests occur on meaningful state changes and at most every two minutes for a heartbeat; the system may delay them. A five-minute snapshot expiry disables stale controls. Long-run refresh-budget behavior is not verified.
-
-See [tools](docs/tooling.md), [POC findings](docs/poc-results.md), and [validation](docs/validation.md).
-
-Artwork reloads coalesce a track change with its artwork for up to 0.8 seconds after first observation; a late artwork arrival requests another reload. WidgetKit still controls delivery latency. KDE Connect can temporarily retain a stale volume value after native R9 knob/button changes; one-step buttons use the reported remote level, wait for acknowledgement, and are serialized within the host intent bridge. No automatic volume changes are made during polling.
-
-## Rapid widget presses
-
-Widget intents enqueue commands into the running host and return immediately after acceptance. A retained FIFO queue sends each accepted command once, in order; volume acknowledgement stays in the worker. Track/artwork refresh happens independently and does not hold the widget intent open. Closing the window keeps the host/queue alive; quitting stops them and discards any pending in-memory commands.
-
-To diagnose missed presses, run:
+To inspect delivered commands:
 
 ```sh
 /usr/bin/log stream --style compact --predicate 'subsystem == "com.sgorman71.remote-media" AND category == "WidgetCommands"'
 ```
 
-Each delivered/accepted press logs `received id=…`, followed by `completed` or `failed` with the same ID. IDs and counts reset when the host restarts. No retry occurs automatically. A click without a `received` entry was not accepted by this process; that may indicate WidgetKit delivery or an earlier intent failure. Completed means the bridge returned successfully, including volume acknowledgement for volume commands; it does not prove a next/previous track transition. Actual rapid widget clicking still needs user verification.
+A received ID should have a matching completion/failure. IDs reset when the host restarts. No failed command is automatically replayed. The `Startup` log category records whether the bundled running-app icon was applied.
+
+More detail: [architecture](docs/architecture.md), [tools](docs/tooling.md), [validation](docs/validation.md), [widget acceptance tests](docs/widget-testing.md), and [initial POC](docs/poc-results.md).
+
+## Repository access
+
+This repository is public for reading and browsing. Write access is restricted to authorized GitHub accounts; no collaborators are added for publication. No project license is currently included.

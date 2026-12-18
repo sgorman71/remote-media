@@ -6,7 +6,7 @@
 | Swift / Swift Package Manager | Compile app/core, run tests; Swift 5 language mode | 6.4.4 |
 | SwiftUI / AppKit | Native mini-player and floating window | Installed macOS SDK |
 | Foundation / Combine | Models, persistence, process calls, UI state | Installed macOS SDK |
-| App Intents | Future widget command entry points | Installed macOS SDK |
+| App Intents | Host-routed widget command entry points | Installed macOS SDK |
 | KDE Connect Mac | Existing paired network bridge and artwork cache | 26.08.2 |
 | KDE Connect Android | Android MediaSession access | 1.37.6 (F-Droid) |
 | D-Bus dbus-send | Local daemon inspection and control | 1.16.6 |
@@ -41,3 +41,5 @@ Icon generation: `scripts/generate-icon.swift` uses AppKit vector drawing; `scri
 Widget command diagnostics use the built-in OSLog Logger with subsystem `com.sgorman71.remote-media` and category `WidgetCommands`. Logs contain command names and per-process IDs/counts; connection details and track metadata are not logged. No extra logging tool or package is installed.
 
 App-only icon regression tests live in `RemoteMediaAppTests` and run with `swift test`. They validate declared ICNS names with/without extensions and preservation of the existing icon when metadata/resources are unavailable. They use temporary bundles and do not reset global icon caches.
+
+The menu-bar host uses SwiftUI MenuBarExtra with LSUIElement. NSRunningApplication activation policy 1 confirms the installed host is an accessory without a Dock tile. The app icon remains a Finder/bundle resource.

@@ -65,3 +65,10 @@ Long-duration progress drift, actual network-loss recovery, Mac sleep/wake, R9 r
 - SwiftPM build, signed arm64 Release build, source/installed signatures, plist/project validation and whitespace checks passed.
 - Installed and launched `/Applications/Remote Media.app` 0.3.3; observed startup log `Bundled Dock icon applied: true` from the installed process. Widget registered as 0.3.3.
 - Final Dock appearance remains for user visual confirmation. No global cache purge or reboot was performed; no R9 playback/volume changes were needed.
+
+## Menu-bar host and public documentation, version 0.4.0
+
+- Sixteen tests passed, two opt-in hardware tests skipped, zero failures. SwiftPM and signed arm64 Release builds pass.
+- Installed app declares LSUIElement=true; AppKit reports activation policy 1 (accessory / no Dock tile). The player displayed live R9 metadata/progress during inspection and the process remained running during window-close checks. Actual widget interaction after closing remains a user acceptance check.
+- Added owner-supplied widget and mini-player screenshots with relative README links. README local-link validation passes.
+- Checked 91 historical Git blobs for common private-key/token patterns and sensitive filename types; no findings. This is a targeted pre-publication check, not a full security audit.
