@@ -121,6 +121,8 @@ Settings, snapshots and content-addressed artwork live in the configured App Gro
 
 ## Development and troubleshooting
 
+If the widget remains a grey loading placeholder immediately after replacing a development app build, the old widget extension may still be running. Quit Remote Media, end **only its RemoteMediaWidget process** in Activity Monitor, then relaunch `/Applications/Remote Media.app`. The system will start a fresh extension. This recovered the widget after the menu-bar update; a reboot or global cache purge was not needed.
+
 ```sh
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 swift test

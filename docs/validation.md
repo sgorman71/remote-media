@@ -72,3 +72,9 @@ Long-duration progress drift, actual network-loss recovery, Mac sleep/wake, R9 r
 - Installed app declares LSUIElement=true; AppKit reports activation policy 1 (accessory / no Dock tile). The player displayed live R9 metadata/progress during inspection and the process remained running during window-close checks. Actual widget interaction after closing remains a user acceptance check.
 - Added owner-supplied widget and mini-player screenshots with relative README links. README local-link validation passes.
 - Checked 91 historical Git blobs for common private-key/token patterns and sensitive filename types; no findings. This is a targeted pre-publication check, not a full security audit.
+
+## Post-install widget recovery
+
+After the menu-bar update, the user reported a grey WidgetKit loading placeholder. Logs showed successful App Group access and timeline generation, while the widget process predated the installed update. Restarting only Remote Media's widget extension and host loaded a fresh extension; the user confirmed the widget worked again. No source rollback, reboot, Dock reset or global widget cache deletion was required. End-to-end operation of the updated widget is now user-confirmed.
+
+GitHub publication was verified: public anonymous README access, both screenshot assets present, main matching the local commit and only the owner's account listed with direct write access. Issues, discussions, wiki and projects are disabled; the repository is not archived so the owner can maintain it.
