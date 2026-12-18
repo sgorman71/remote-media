@@ -2,7 +2,7 @@
 import PackageDescription
 let package = Package(
     name: "RemoteMedia", platforms: [.macOS(.v14)],
-    products: [.executable(name: "RemoteMedia", targets: ["RemoteMedia"])],
+    products: [.library(name: "RemoteMediaCore", targets: ["RemoteMediaCore"]), .executable(name: "RemoteMedia", targets: ["RemoteMedia"])],
     targets: [
         .target(name: "RemoteMediaCore"),
         .executableTarget(name: "RemoteMedia", dependencies: ["RemoteMediaCore"]),

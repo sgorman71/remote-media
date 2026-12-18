@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import WidgetKit
 import RemoteMediaCore
 
 @MainActor
@@ -16,10 +17,12 @@ final class PlayerModel: ObservableObject {
     private var artworkKey = ""
     private var generation = 0
     private var commandInFlight = false
+    private var lastWidgetReload: WidgetSnapshot?
 
     init(bridge: any MediaBridge = KDEConnectBridge(), store: SharedStore = SharedStore()) {
         self.bridge = bridge
         self.store = store
+        try? store.migrateLegacySettingsIfNeeded()
         settings = store.settings()
     }
 
@@ -61,6 +64,7 @@ final class PlayerModel: ObservableObject {
             status = fresh.isPlaying ? "Playing on Android" : "Paused on Android"
             updateArtwork(fresh.artworkURL)
             try store.save(state: fresh)
+            publishWidget(fresh)
         } catch {
             guard token == generation, configuration == settings else { return }
             fail(error)
@@ -92,7 +96,17 @@ final class PlayerModel: ObservableObject {
             stale.available = false
             state = stale
             try? store.save(state: stale)
+            publishWidget(stale)
         }
+    }
+    private func publishWidget(_ state: MediaState) {
+        do {
+            let payload = try store.publishWidget(state: state)
+            if payload.needsReload(comparedTo: lastWidgetReload, at: Date()) {
+                WidgetCenter.shared.reloadTimelines(ofKind: WidgetSnapshot.kind)
+                lastWidgetReload = payload
+            }
+        } catch { status = "Widget sync failed: " + error.localizedDescription }
     }
     private func updateArtwork(_ key: String) {
         guard key != artworkKey else { return }

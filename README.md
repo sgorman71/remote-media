@@ -2,14 +2,15 @@
 
 A native SwiftUI mini-player that controls media playing on an Android device from a Mac. Audio stays on Android. The initial supported setup is this Mac, a FiiO R9 running Android 12, and Symfonium; device identifiers and player names are configurable for future compatibility.
 
-## Current app
+## App and desktop widget
 
-Album artwork, title/artist/album, elapsed time/duration, seeking, previous/play/pause/next, connection status, and optional always-on-top. The app uses an already paired KDE Connect daemon and never launches another daemon.
+The app provides album artwork, title/artist/album, elapsed time/duration, seeking, previous/play/pause/next, connection status, and optional always-on-top. Medium and large desktop widgets provide artwork, now-playing details, date-based progress and previous/play/pause/next buttons. The app uses an already paired KDE Connect daemon and never launches another daemon.
 
 ## Requirements
 
 - macOS 14+ as a build target; hardware validation currently covers this Mac only.
-- Full Xcode (tested with 27.3 / Swift 6.4.4).
+- Full Xcode (tested with 27.3 / Swift 6.4.4) and an Apple Development signing identity.
+- This local Xcode project targets arm64 only, under team `7STVD262V9`. Other teams must change the project settings, App Group entitlements and Info.plist group identifiers together.
 - KDE Connect on Mac and Android, paired and reachable on the same local network.
 - Android KDE Connect Media Player Control enabled with notification-listener access.
 - Homebrew `dbus` providing `/opt/homebrew/bin/dbus-send`; adjust the path in Connection settings for other installations.
@@ -23,21 +24,32 @@ export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 swift test
 swift build
 ./scripts/build-app.sh
-open '.build-output/Remote Media.app'
+open '.build-output/xcode/Build/Products/Release/Remote Media.app'
 ```
 
-Open `Package.swift` in Xcode to edit and run the package. The script makes an ad-hoc signed development app bundle. This is not an App Store/sandboxed distribution build.
+Open `RemoteMedia.xcodeproj` in Xcode and choose the RemoteMedia scheme / My Mac. The signed Xcode build embeds the WidgetKit extension. `Package.swift` remains the core unit-test and app-only SwiftPM build path; it does not package a widget. The build script uses the existing Apple Development identity. The host is unsandboxed for local D-Bus access; the widget is sandboxed. This is a local development distribution, not an App Store build.
+
+The committed Xcode project is reproducible with `python3 scripts/generate-xcode-project.py`; no third-party project generator is required. The script is the source of truth for target/build settings.
 
 Start playback in Symfonium, open the app, and use Connection settings to select the paired device and player name. A sole reachable paired device is selected automatically. Leave the D-Bus address empty for discovery; an explicit address is available for troubleshooting. Existing KDE Connect pairing is reused; the app does not install tools or manage daemons.
 
-Settings and atomic playback snapshots are stored under `~/Library/Application Support/RemoteMedia/`. Artwork is read from KDE Connect's local cache. No audio or library is downloaded by this app.
+The signed app migrates existing connection settings once from `~/Library/Application Support/RemoteMedia/` into `~/Library/Group Containers/7STVD262V9.remote-media/RemoteMedia/`. Shared snapshots and content-addressed artwork are written atomically there. The host reads KDE Connect's artwork cache; the extension reads only the shared copies. No audio or library is downloaded by this app.
 
-## Desktop widget direction
+## Add the desktop widget
 
-This phase provides a reusable core, Codable playback snapshots, configurable shared storage, and App Intent command definitions. It does **not** yet include a WidgetKit extension or promise Shortcuts discovery from the development bundle. The next phase adds a provisioned App Group, widget target, cached shared artwork, and host-routed commands. See [architecture](docs/architecture.md).
+The widget-enabled build is installed at `/Applications/Remote Media.app` on the current Mac. Keep Remote Media and the paired KDE Connect instance running. Closing the player window leaves its connection active; quitting the app stops synchronization.
+
+1. Launch Remote Media and confirm the app displays the R9 track.
+2. Right-click the desktop and choose Edit Widgets.
+3. Search for Remote Media and add its medium or large widget.
+4. Use the center button for play/pause and the side buttons for previous/next.
+
+The widget background opens the app. Its progress bar is a display, not a draggable seek control; use the app slider to seek. Controls use AudioPlaybackIntent to run in the host process. If the Android session disappears, start playback on Android to restore it.
+
+See [widget testing](docs/widget-testing.md) for the pending manual acceptance checks.
 
 ## Known limitations
 
-The initial backend uses `dbus-send` text output rather than a native D-Bus library. It polls once per second, interpolating position between samples. It relies on KDE Connect's own timing extrapolation. Symfonium may remove its paused media session; stale content remains visible but controls are disabled until playback is started on Android. Reconnect supports socket rediscovery but does not restart KDE Connect. Live-widget refresh is system scheduled, not a persistent per-second process.
+The initial backend uses `dbus-send` text output rather than a native D-Bus library. It polls once per second, interpolating position between samples. It relies on KDE Connect's own timing extrapolation. Symfonium may remove its paused media session; stale content remains visible but controls are disabled until playback is started on Android. Reconnect supports socket rediscovery but does not restart KDE Connect. Widget refresh is system scheduled, not a persistent per-second process. Host reload requests occur on meaningful state changes and at most every two minutes for a heartbeat; the system may delay them. A five-minute snapshot expiry disables stale controls. Long-run refresh-budget behavior is not verified.
 
 See [tools](docs/tooling.md), [POC findings](docs/poc-results.md), and [validation](docs/validation.md).

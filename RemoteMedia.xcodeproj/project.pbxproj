@@ -1,0 +1,341 @@
+// !$*UTF8*$!
+{
+"archiveVersion" = "1";
+"classes" = {
+
+};
+"objectVersion" = "56";
+"objects" = {
+"5DA52BA0E1ABE0C1A0BA6620" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "Sources/RemoteMedia/MediaIntents.swift";
+"sourceTree" = "<group>";
+};
+"1C4F995369EEDACFDDFE5349" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "Sources/RemoteMedia/PlayerModel.swift";
+"sourceTree" = "<group>";
+};
+"A320BED44F5BA732A3E4EB3A" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "Sources/RemoteMedia/RemoteMediaApp.swift";
+"sourceTree" = "<group>";
+};
+"1925F75EA2DE72DA35FE497A" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "Widgets/RemoteMediaWidget.swift";
+"sourceTree" = "<group>";
+};
+"681C948D238C526E9E3424E0" = {
+"isa" = "PBXFileReference";
+"explicitFileType" = "wrapper.application";
+"path" = "Remote Media.app";
+"sourceTree" = "BUILT_PRODUCTS_DIR";
+};
+"BE4175710B03A81B1E49027A" = {
+"isa" = "PBXFileReference";
+"explicitFileType" = "wrapper.app-extension";
+"path" = "RemoteMediaWidget.appex";
+"sourceTree" = "BUILT_PRODUCTS_DIR";
+};
+"0A3E27B8CA818264D75C8D81" = {
+"isa" = "PBXGroup";
+"children" = ("681C948D238C526E9E3424E0","BE4175710B03A81B1E49027A");
+"name" = "Products";
+"sourceTree" = "<group>";
+};
+"0D6E4079E36703EBD37C0072" = {
+"isa" = "PBXGroup";
+"children" = ("5DA52BA0E1ABE0C1A0BA6620","1C4F995369EEDACFDDFE5349","A320BED44F5BA732A3E4EB3A","1925F75EA2DE72DA35FE497A","0A3E27B8CA818264D75C8D81");
+"sourceTree" = "<group>";
+};
+"BC4A71180870F7945155FBB0" = {
+"isa" = "XCLocalSwiftPackageReference";
+"relativePath" = ".";
+};
+"B00CCDD09424E369308D67FA" = {
+"isa" = "XCBuildConfiguration";
+"buildSettings" = {
+"SDKROOT" = "macosx";
+"MACOSX_DEPLOYMENT_TARGET" = "14.0";
+"SWIFT_VERSION" = "5.0";
+"PRODUCT_NAME" = "Remote Media";
+"PRODUCT_BUNDLE_IDENTIFIER" = "com.sgorman71.remote-media";
+"DEVELOPMENT_TEAM" = "7STVD262V9";
+"CODE_SIGN_STYLE" = "Manual";
+"CODE_SIGN_IDENTITY" = "Apple Development";
+"CODE_SIGN_ENTITLEMENTS" = "packaging/app.entitlements";
+"INFOPLIST_FILE" = "packaging/info.plist";
+"GENERATE_INFOPLIST_FILE" = "YES";
+"CURRENT_PROJECT_VERSION" = "2";
+"MARKETING_VERSION" = "0.2.0";
+"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)","@executable_path/../Frameworks","@executable_path/../../../../Frameworks");
+"ENABLE_HARDENED_RUNTIME" = "YES";
+"ENABLE_APP_SANDBOX" = "NO";
+"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "$(inherited)";
+"SKIP_INSTALL" = "NO";
+"APPLICATION_EXTENSION_API_ONLY" = "NO";
+};
+"name" = "Debug";
+};
+"1B104479E55E37CF8A63CBDF" = {
+"isa" = "XCBuildConfiguration";
+"buildSettings" = {
+"SDKROOT" = "macosx";
+"MACOSX_DEPLOYMENT_TARGET" = "14.0";
+"SWIFT_VERSION" = "5.0";
+"PRODUCT_NAME" = "Remote Media";
+"PRODUCT_BUNDLE_IDENTIFIER" = "com.sgorman71.remote-media";
+"DEVELOPMENT_TEAM" = "7STVD262V9";
+"CODE_SIGN_STYLE" = "Manual";
+"CODE_SIGN_IDENTITY" = "Apple Development";
+"CODE_SIGN_ENTITLEMENTS" = "packaging/app.entitlements";
+"INFOPLIST_FILE" = "packaging/info.plist";
+"GENERATE_INFOPLIST_FILE" = "YES";
+"CURRENT_PROJECT_VERSION" = "2";
+"MARKETING_VERSION" = "0.2.0";
+"SWIFT_OPTIMIZATION_LEVEL" = "-O";
+"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)","@executable_path/../Frameworks","@executable_path/../../../../Frameworks");
+"ENABLE_HARDENED_RUNTIME" = "YES";
+"ENABLE_APP_SANDBOX" = "NO";
+"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "$(inherited)";
+"SKIP_INSTALL" = "NO";
+"APPLICATION_EXTENSION_API_ONLY" = "NO";
+};
+"name" = "Release";
+};
+"06CB67C35A91E16DBD17B949" = {
+"isa" = "XCConfigurationList";
+"buildConfigurations" = ("B00CCDD09424E369308D67FA","1B104479E55E37CF8A63CBDF");
+"defaultConfigurationIsVisible" = "0";
+"defaultConfigurationName" = "Debug";
+};
+"9AD757328FBA0087E54990FE" = {
+"isa" = "XCBuildConfiguration";
+"buildSettings" = {
+"SDKROOT" = "macosx";
+"MACOSX_DEPLOYMENT_TARGET" = "14.0";
+"SWIFT_VERSION" = "5.0";
+"PRODUCT_NAME" = "RemoteMediaWidget";
+"PRODUCT_BUNDLE_IDENTIFIER" = "com.sgorman71.remote-media.widget";
+"DEVELOPMENT_TEAM" = "7STVD262V9";
+"CODE_SIGN_STYLE" = "Manual";
+"CODE_SIGN_IDENTITY" = "Apple Development";
+"CODE_SIGN_ENTITLEMENTS" = "packaging/widget.entitlements";
+"INFOPLIST_FILE" = "packaging/widget-info.plist";
+"GENERATE_INFOPLIST_FILE" = "YES";
+"CURRENT_PROJECT_VERSION" = "2";
+"MARKETING_VERSION" = "0.2.0";
+"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)","@executable_path/../Frameworks","@executable_path/../../../../Frameworks");
+"ENABLE_HARDENED_RUNTIME" = "YES";
+"ENABLE_APP_SANDBOX" = "YES";
+"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "$(inherited) REMOTE_MEDIA_WIDGET";
+"SKIP_INSTALL" = "YES";
+"APPLICATION_EXTENSION_API_ONLY" = "YES";
+};
+"name" = "Debug";
+};
+"D20A933185A2F18535D467E0" = {
+"isa" = "XCBuildConfiguration";
+"buildSettings" = {
+"SDKROOT" = "macosx";
+"MACOSX_DEPLOYMENT_TARGET" = "14.0";
+"SWIFT_VERSION" = "5.0";
+"PRODUCT_NAME" = "RemoteMediaWidget";
+"PRODUCT_BUNDLE_IDENTIFIER" = "com.sgorman71.remote-media.widget";
+"DEVELOPMENT_TEAM" = "7STVD262V9";
+"CODE_SIGN_STYLE" = "Manual";
+"CODE_SIGN_IDENTITY" = "Apple Development";
+"CODE_SIGN_ENTITLEMENTS" = "packaging/widget.entitlements";
+"INFOPLIST_FILE" = "packaging/widget-info.plist";
+"GENERATE_INFOPLIST_FILE" = "YES";
+"CURRENT_PROJECT_VERSION" = "2";
+"MARKETING_VERSION" = "0.2.0";
+"SWIFT_OPTIMIZATION_LEVEL" = "-O";
+"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)","@executable_path/../Frameworks","@executable_path/../../../../Frameworks");
+"ENABLE_HARDENED_RUNTIME" = "YES";
+"ENABLE_APP_SANDBOX" = "YES";
+"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "$(inherited) REMOTE_MEDIA_WIDGET";
+"SKIP_INSTALL" = "YES";
+"APPLICATION_EXTENSION_API_ONLY" = "YES";
+};
+"name" = "Release";
+};
+"BD8AC1C6E818972B9977F090" = {
+"isa" = "XCConfigurationList";
+"buildConfigurations" = ("9AD757328FBA0087E54990FE","D20A933185A2F18535D467E0");
+"defaultConfigurationIsVisible" = "0";
+"defaultConfigurationName" = "Debug";
+};
+"73EBF6644258C120893E685D" = {
+"isa" = "XCBuildConfiguration";
+"buildSettings" = {
+"CLANG_ENABLE_MODULES" = "YES";
+"ARCHS" = "arm64";
+"ONLY_ACTIVE_ARCH" = "YES";
+};
+"name" = "Debug";
+};
+"0B0C687DF8B6B8DC790B519C" = {
+"isa" = "XCBuildConfiguration";
+"buildSettings" = {
+"CLANG_ENABLE_MODULES" = "YES";
+"ARCHS" = "arm64";
+"ONLY_ACTIVE_ARCH" = "YES";
+};
+"name" = "Release";
+};
+"76F8DEC3DFE0BDB465198890" = {
+"isa" = "XCConfigurationList";
+"buildConfigurations" = ("73EBF6644258C120893E685D","0B0C687DF8B6B8DC790B519C");
+"defaultConfigurationIsVisible" = "0";
+"defaultConfigurationName" = "Debug";
+};
+"3552295698A516B163C0D0CF" = {
+"isa" = "XCSwiftPackageProductDependency";
+"package" = "BC4A71180870F7945155FBB0";
+"productName" = "RemoteMediaCore";
+};
+"1E3C47980CF0E2FA0BD07FAD" = {
+"isa" = "PBXBuildFile";
+"productRef" = "3552295698A516B163C0D0CF";
+};
+"E4862503D9DD1C4D318D2055" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "1925F75EA2DE72DA35FE497A";
+};
+"171E9527EF370F917319DC38" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "5DA52BA0E1ABE0C1A0BA6620";
+};
+"298BFCBB4EB10C217178601F" = {
+"isa" = "PBXSourcesBuildPhase";
+"buildActionMask" = "2147483647";
+"files" = ("E4862503D9DD1C4D318D2055","171E9527EF370F917319DC38");
+"runOnlyForDeploymentPostprocessing" = "0";
+};
+"0C3C33457D195DA8CF59BE06" = {
+"isa" = "PBXFrameworksBuildPhase";
+"buildActionMask" = "2147483647";
+"files" = ("1E3C47980CF0E2FA0BD07FAD");
+"runOnlyForDeploymentPostprocessing" = "0";
+};
+"AF28F26037B1690E0AD08158" = {
+"isa" = "PBXNativeTarget";
+"buildConfigurationList" = "BD8AC1C6E818972B9977F090";
+"buildPhases" = ("298BFCBB4EB10C217178601F","0C3C33457D195DA8CF59BE06");
+"buildRules" = ();
+"dependencies" = ();
+"name" = "RemoteMediaWidget";
+"packageProductDependencies" = ("3552295698A516B163C0D0CF");
+"productName" = "RemoteMediaWidget";
+"productReference" = "BE4175710B03A81B1E49027A";
+"productType" = "com.apple.product-type.app-extension";
+};
+"6B7E60E363A870AFD150EB20" = {
+"isa" = "XCSwiftPackageProductDependency";
+"package" = "BC4A71180870F7945155FBB0";
+"productName" = "RemoteMediaCore";
+};
+"1F1C19020CF930F09896D693" = {
+"isa" = "PBXBuildFile";
+"productRef" = "6B7E60E363A870AFD150EB20";
+};
+"20BD7FF56E09D89CBEAB0DCC" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "5DA52BA0E1ABE0C1A0BA6620";
+};
+"D6D20389CCE5328244F3F5EA" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "1C4F995369EEDACFDDFE5349";
+};
+"B6D71468F7F05EB160B2FD5E" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "A320BED44F5BA732A3E4EB3A";
+};
+"6BAB02B549A96CC50D0CA977" = {
+"isa" = "PBXSourcesBuildPhase";
+"buildActionMask" = "2147483647";
+"files" = ("20BD7FF56E09D89CBEAB0DCC","D6D20389CCE5328244F3F5EA","B6D71468F7F05EB160B2FD5E");
+"runOnlyForDeploymentPostprocessing" = "0";
+};
+"093A8EEF16CCA81BE763994D" = {
+"isa" = "PBXFrameworksBuildPhase";
+"buildActionMask" = "2147483647";
+"files" = ("1F1C19020CF930F09896D693");
+"runOnlyForDeploymentPostprocessing" = "0";
+};
+"6105FBB0CA6322F1D3A595D2" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "BE4175710B03A81B1E49027A";
+"settings" = {
+"ATTRIBUTES" = ("RemoveHeadersOnCopy");
+};
+};
+"8A1EED22144C3F04485A69EE" = {
+"isa" = "PBXCopyFilesBuildPhase";
+"buildActionMask" = "2147483647";
+"dstPath" = "";
+"dstSubfolderSpec" = "13";
+"files" = ("6105FBB0CA6322F1D3A595D2");
+"name" = "Embed App Extensions";
+"runOnlyForDeploymentPostprocessing" = "0";
+};
+"1241936D4DD3AAD68FE7BFBD" = {
+"isa" = "PBXContainerItemProxy";
+"containerPortal" = "244210E48437B6556980A702";
+"proxyType" = "1";
+"remoteGlobalIDString" = "AF28F26037B1690E0AD08158";
+"remoteInfo" = "RemoteMediaWidget";
+};
+"A4C2D386AB0259F33DCDC427" = {
+"isa" = "PBXTargetDependency";
+"target" = "AF28F26037B1690E0AD08158";
+"targetProxy" = "1241936D4DD3AAD68FE7BFBD";
+};
+"E7A3CDEFEB9193C848ACCD43" = {
+"isa" = "PBXNativeTarget";
+"buildConfigurationList" = "06CB67C35A91E16DBD17B949";
+"buildPhases" = ("6BAB02B549A96CC50D0CA977","093A8EEF16CCA81BE763994D","8A1EED22144C3F04485A69EE");
+"buildRules" = ();
+"dependencies" = ("A4C2D386AB0259F33DCDC427");
+"name" = "RemoteMedia";
+"packageProductDependencies" = ("6B7E60E363A870AFD150EB20");
+"productName" = "RemoteMedia";
+"productReference" = "681C948D238C526E9E3424E0";
+"productType" = "com.apple.product-type.application";
+};
+"244210E48437B6556980A702" = {
+"isa" = "PBXProject";
+"attributes" = {
+"LastUpgradeCheck" = "2730";
+"TargetAttributes" = {
+"AF28F26037B1690E0AD08158" = {
+"CreatedOnToolsVersion" = "27.3";
+};
+"E7A3CDEFEB9193C848ACCD43" = {
+"CreatedOnToolsVersion" = "27.3";
+};
+};
+};
+"buildConfigurationList" = "76F8DEC3DFE0BDB465198890";
+"compatibilityVersion" = "Xcode 14.0";
+"developmentRegion" = "en";
+"hasScannedForEncodings" = "0";
+"knownRegions" = ("en","Base");
+"mainGroup" = "0D6E4079E36703EBD37C0072";
+"packageReferences" = ("BC4A71180870F7945155FBB0");
+"productRefGroup" = "0A3E27B8CA818264D75C8D81";
+"projectDirPath" = "";
+"projectRoot" = "";
+"targets" = ("AF28F26037B1690E0AD08158","E7A3CDEFEB9193C848ACCD43");
+};
+};
+"rootObject" = "244210E48437B6556980A702";
+}

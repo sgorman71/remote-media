@@ -1,0 +1,23 @@
+# Desktop widget acceptance testing
+
+## Verified automatically / through the host
+
+- Native arm64 Debug app and embedded widget extension build successfully.
+- Extension registers with PlugInKit as `com.sgorman71.remote-media.widget` version 0.2.0.
+- Installed host runs and receives live Symfonium artwork, metadata and progress from the R9.
+- Tests cover parsing, progress, persistence, widget expiry/reload decisions and shared artwork paths.
+
+## Pending user tests
+
+The user elected to perform desktop widget interaction tests. Computer Use access to Notification Center was denied, so registration and host operation must not be reported as successful widget rendering or button execution.
+
+1. Open `/Applications/Remote Media.app`, start Symfonium playback on the R9, and confirm the mini-player is live.
+2. Add Remote Media from the desktop Edit Widgets gallery (medium and large sizes).
+3. Confirm artwork, track title, artist, album and duration match the R9. Watch elapsed time and progress advance.
+4. Click Pause. Confirm audio pauses on the R9 and the widget changes to Play with frozen progress. Click Play and verify resume.
+5. Click Next. Confirm track details/artwork/duration update and progress resets. Click Previous; Android may restart the track rather than select the preceding track.
+6. Close the mini-player window. Confirm widget controls still work while the host process remains running.
+7. Stop/quit the host and verify stale controls become unavailable after the five-minute lease, subject to system timeline delivery. Open the host again and verify recovery.
+8. Check both layouts for clipping, unwanted app activation and delayed state changes.
+
+Record observed issues before claiming widget acceptance. Long-duration refresh budgets, network loss, sleep/wake, reboot and other devices remain unverified.

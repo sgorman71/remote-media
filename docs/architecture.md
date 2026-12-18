@@ -12,22 +12,20 @@ Symfonium → Android MediaSession → KDE Connect Android → encrypted KDE Con
 
 Player selection is explicit. Device IDs are persisted locally, never compiled into the app. The first version uses one selected Android device and player. No broad plugin abstraction, audio streaming, library browser, or custom Android companion is introduced.
 
-## Widget-ready boundary
+## Desktop widget
 
-`SharedStore` writes atomic JSON settings and playback snapshots to a configurable directory. App Intent definitions provide discrete previous/play/pause/next actions. These are preparation, not a working WidgetKit integration.
+`RemoteMedia.xcodeproj` embeds a sandboxed WidgetKit extension in the signed, unsandboxed host. Both link the local RemoteMediaCore package product. All native targets build for arm64 on this Mac. The SwiftPM manifest also exposes an app-only executable and core tests.
 
-The next widget phase must:
+Both targets use the macOS team-prefixed App Group `7STVD262V9.remote-media`. The host migrates existing legacy settings without deleting them. `SharedStore` atomically publishes state and content-addressed artwork into the group container. Artwork stays available to sandboxed widget rendering without access to KDE Connect's cache. Current/previous artwork is retained; other artwork is pruned only after a day to avoid breaking in-flight timelines.
 
-1. Add an Xcode app/WidgetKit extension setup and provisioned App Group entitlements.
-2. Point both processes at the group container; copy artwork into that container rather than storing a host-only cache path.
-3. Route commands through the host app or a narrowly scoped helper. A sandboxed extension must not spawn Homebrew dbus-send or assume access to external D-Bus sockets.
-4. Render snapshots and date-based progress; reload on meaningful state changes within WidgetKit budgets.
-5. Show unavailable/stale state honestly. The host maintains the connection while running; widgets are not persistent network agents.
+`MediaProvider` reads snapshots and supplies a future expiry entry. Widgets show metadata and date-based progress while playing; paused/unavailable progress is fixed. Five-minute snapshot expiry marks stale content unavailable. The host publishes each poll, but requests timeline reloads only for track/artwork/state changes, meaningful seek corrections or a two-minute heartbeat. WidgetKit retains scheduling discretion and may delay refreshes.
 
-Until that phase, the floating app window supplies continuously updating desktop controls. No background login service is installed.
+Shared `AudioPlaybackIntent` types are compiled into app and extension. Apple routes them to the host process for execution; the extension's conditional implementation rejects execution rather than launching a child process. The host rechecks the selected media session, sends the command and publishes refreshed state. No settings or D-Bus executable is run in the widget process. End-to-end widget button execution remains pending user acceptance testing.
+
+The app delegate owns the connection task independently of windows. Closing a window keeps synchronization alive; quitting the app stops it. No login service or KDE Connect daemon is started. Widget background taps use the app URL scheme. The progress bar does not seek; seeking remains in the mini-player.
 
 ## Security and reuse
 
 The implementation uses Apple frameworks and the existing KDE Connect installation. No third-party source was copied into this repository. Protocol/API behavior was informed by KDE Connect documentation and runtime introspection. GPL-licensed upstream code would require an explicit reuse/license decision; AirSync's modified-build restrictions make it unsuitable as an assumed reusable base.
 
-The development app is unsandboxed and ad-hoc signed. Its chosen local executable runs with user privileges. Settings are local configuration, not credentials. The app does not read messages, contacts, or other KDE Connect plugins.
+The widget-enabled development app and extension use the existing Apple Development identity; only the host is unsandboxed. Its chosen local executable runs with user privileges. Settings are local configuration, not credentials. The app does not read messages, contacts, or other KDE Connect plugins.

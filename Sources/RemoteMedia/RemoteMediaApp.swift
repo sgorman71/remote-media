@@ -3,11 +3,12 @@ import RemoteMediaCore
 
 @main
 struct RemoteMediaApp: App {
-    @StateObject private var model = PlayerModel()
+    @NSApplicationDelegateAdaptor(RemoteMediaDelegate.self) private var delegate
+    @StateObject private var model = HostServices.model
     var body: some Scene {
         WindowGroup("Remote Media") {
             PlayerView(model: model)
-                .task { await model.run() }
+
         }
         .defaultSize(width: 390, height: 530)
         .windowResizability(.contentSize)
@@ -133,4 +134,17 @@ private struct WindowLevelReader: NSViewRepresentable {
     func updateNSView(_ view: NSView, context: Context) {
         DispatchQueue.main.async { view.window?.level = alwaysOnTop ? .floating : .normal }
     }
+}
+
+@MainActor
+enum HostServices { static let model = PlayerModel() }
+
+@MainActor
+final class RemoteMediaDelegate: NSObject, NSApplicationDelegate {
+    private var connectionTask: Task<Void, Never>?
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        connectionTask = Task { await HostServices.model.run() }
+    }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+    func applicationWillTerminate(_ notification: Notification) { connectionTask?.cancel() }
 }
