@@ -50,7 +50,7 @@ See [widget testing](docs/widget-testing.md) for the pending manual acceptance c
 
 ## App icon
 
-The original speaker-and-remote icon is bundled as `packaging/remote-media.icns`. Reproduce it with `./scripts/generate-icon.sh`; it uses AppKit, Python standard library and iconutil with no new dependencies.
+The original speaker-and-remote icon is bundled as `packaging/remote-media.icns`. At startup, the host explicitly assigns the declared bundled image to AppKit’s running application icon so Dock/Switcher display does not depend solely on static bundle registration. If the icon is missing or invalid, the existing runtime icon is preserved. Reproduce it with `./scripts/generate-icon.sh`; it uses AppKit, Python standard library and iconutil with no new dependencies.
 
 ## Known limitations
 

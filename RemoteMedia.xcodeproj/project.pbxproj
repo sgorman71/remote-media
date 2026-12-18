@@ -6,6 +6,12 @@
 };
 "objectVersion" = "56";
 "objects" = {
+"840FB4B2E441B9752D1F15D2" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "Sources/RemoteMedia/ApplicationIcon.swift";
+"sourceTree" = "<group>";
+};
 "5DA52BA0E1ABE0C1A0BA6620" = {
 "isa" = "PBXFileReference";
 "lastKnownFileType" = "sourcecode.swift";
@@ -56,7 +62,7 @@
 };
 "0D6E4079E36703EBD37C0072" = {
 "isa" = "PBXGroup";
-"children" = ("5DA52BA0E1ABE0C1A0BA6620","1C4F995369EEDACFDDFE5349","A320BED44F5BA732A3E4EB3A","1925F75EA2DE72DA35FE497A","AEFF3C491C2BB4111CF6341D","0A3E27B8CA818264D75C8D81");
+"children" = ("840FB4B2E441B9752D1F15D2","5DA52BA0E1ABE0C1A0BA6620","1C4F995369EEDACFDDFE5349","A320BED44F5BA732A3E4EB3A","1925F75EA2DE72DA35FE497A","AEFF3C491C2BB4111CF6341D","0A3E27B8CA818264D75C8D81");
 "sourceTree" = "<group>";
 };
 "BC4A71180870F7945155FBB0" = {
@@ -77,8 +83,8 @@
 "CODE_SIGN_ENTITLEMENTS" = "packaging/app.entitlements";
 "INFOPLIST_FILE" = "packaging/info.plist";
 "GENERATE_INFOPLIST_FILE" = "YES";
-"CURRENT_PROJECT_VERSION" = "5";
-"MARKETING_VERSION" = "0.3.2";
+"CURRENT_PROJECT_VERSION" = "6";
+"MARKETING_VERSION" = "0.3.3";
 "SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
 "LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)","@executable_path/../Frameworks","@executable_path/../../../../Frameworks");
 "ENABLE_HARDENED_RUNTIME" = "YES";
@@ -103,8 +109,8 @@
 "CODE_SIGN_ENTITLEMENTS" = "packaging/app.entitlements";
 "INFOPLIST_FILE" = "packaging/info.plist";
 "GENERATE_INFOPLIST_FILE" = "YES";
-"CURRENT_PROJECT_VERSION" = "5";
-"MARKETING_VERSION" = "0.3.2";
+"CURRENT_PROJECT_VERSION" = "6";
+"MARKETING_VERSION" = "0.3.3";
 "SWIFT_OPTIMIZATION_LEVEL" = "-O";
 "LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)","@executable_path/../Frameworks","@executable_path/../../../../Frameworks");
 "ENABLE_HARDENED_RUNTIME" = "YES";
@@ -135,8 +141,8 @@
 "CODE_SIGN_ENTITLEMENTS" = "packaging/widget.entitlements";
 "INFOPLIST_FILE" = "packaging/widget-info.plist";
 "GENERATE_INFOPLIST_FILE" = "YES";
-"CURRENT_PROJECT_VERSION" = "5";
-"MARKETING_VERSION" = "0.3.2";
+"CURRENT_PROJECT_VERSION" = "6";
+"MARKETING_VERSION" = "0.3.3";
 "SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
 "LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)","@executable_path/../Frameworks","@executable_path/../../../../Frameworks");
 "ENABLE_HARDENED_RUNTIME" = "YES";
@@ -161,8 +167,8 @@
 "CODE_SIGN_ENTITLEMENTS" = "packaging/widget.entitlements";
 "INFOPLIST_FILE" = "packaging/widget-info.plist";
 "GENERATE_INFOPLIST_FILE" = "YES";
-"CURRENT_PROJECT_VERSION" = "5";
-"MARKETING_VERSION" = "0.3.2";
+"CURRENT_PROJECT_VERSION" = "6";
+"MARKETING_VERSION" = "0.3.3";
 "SWIFT_OPTIMIZATION_LEVEL" = "-O";
 "LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)","@executable_path/../Frameworks","@executable_path/../../../../Frameworks");
 "ENABLE_HARDENED_RUNTIME" = "YES";
@@ -253,6 +259,10 @@
 "isa" = "PBXBuildFile";
 "productRef" = "6B7E60E363A870AFD150EB20";
 };
+"6CE29E8ACC936BB47A73777D" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "840FB4B2E441B9752D1F15D2";
+};
 "20BD7FF56E09D89CBEAB0DCC" = {
 "isa" = "PBXBuildFile";
 "fileRef" = "5DA52BA0E1ABE0C1A0BA6620";
@@ -268,7 +278,7 @@
 "6BAB02B549A96CC50D0CA977" = {
 "isa" = "PBXSourcesBuildPhase";
 "buildActionMask" = "2147483647";
-"files" = ("20BD7FF56E09D89CBEAB0DCC","D6D20389CCE5328244F3F5EA","B6D71468F7F05EB160B2FD5E");
+"files" = ("6CE29E8ACC936BB47A73777D","20BD7FF56E09D89CBEAB0DCC","D6D20389CCE5328244F3F5EA","B6D71468F7F05EB160B2FD5E");
 "runOnlyForDeploymentPostprocessing" = "0";
 };
 "093A8EEF16CCA81BE763994D" = {

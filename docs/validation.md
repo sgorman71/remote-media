@@ -57,3 +57,11 @@ Long-duration progress drift, actual network-loss recovery, Mac sleep/wake, R9 r
 - Replaced flat black widget fill with a subtle vertical charcoal-to-near-black gradient to approximate the supplied News/Calendar/Stocks reference. Exact desktop visual match remains for user confirmation.
 - Fourteen ordinary tests passed; two opt-in hardware tests skipped. SwiftPM compatibility and signed arm64 Release builds passed. Source/installed signatures, plist/project validation and whitespace checks passed.
 - Installed and registered the updated app/widget at `/Applications/Remote Media.app`. No live hardware command tests were needed for this visual change.
+
+## App-side Dock icon assignment, version 0.3.3
+
+- Bundled ICNS decoded correctly with valid 16–1024 pixel representations; AppKit reported the running installed host and correct icon metadata. The user's generic Dock tile remained unexplained by bundle metadata alone.
+- Eighteen tests ran across core and app test executables: sixteen passed, two opt-in R9 tests skipped, zero failures. New tests cover icon names with/without extensions and missing metadata/resource behavior.
+- SwiftPM build, signed arm64 Release build, source/installed signatures, plist/project validation and whitespace checks passed.
+- Installed and launched `/Applications/Remote Media.app` 0.3.3; observed startup log `Bundled Dock icon applied: true` from the installed process. Widget registered as 0.3.3.
+- Final Dock appearance remains for user visual confirmation. No global cache purge or reboot was performed; no R9 playback/volume changes were needed.

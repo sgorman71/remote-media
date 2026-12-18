@@ -6,6 +6,7 @@ let package = Package(
     targets: [
         .target(name: "RemoteMediaCore"),
         .executableTarget(name: "RemoteMedia", dependencies: ["RemoteMediaCore"]),
-        .testTarget(name: "RemoteMediaCoreTests", dependencies: ["RemoteMediaCore"])
+        .testTarget(name: "RemoteMediaCoreTests", dependencies: ["RemoteMediaCore"]),
+        .testTarget(name: "RemoteMediaAppTests", dependencies: ["RemoteMedia"])
     ], swiftLanguageModes: [.v5]
 )

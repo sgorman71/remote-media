@@ -1,4 +1,5 @@
 import SwiftUI
+import OSLog
 import RemoteMediaCore
 
 @main
@@ -148,6 +149,9 @@ enum HostServices {
 final class RemoteMediaDelegate: NSObject, NSApplicationDelegate {
     private var connectionTask: Task<Void, Never>?
     func applicationDidFinishLaunching(_ notification: Notification) {
+        let applied = ApplicationIcon.apply(to: NSApp)
+        Logger(subsystem: "com.sgorman71.remote-media", category: "Startup")
+            .notice("Bundled Dock icon applied: \(applied)")
         connectionTask = Task { await HostServices.model.run() }
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }

@@ -45,3 +45,9 @@ Optional volume in MediaState preserves older JSON snapshots. New volume intents
 Each result is logged with receipt/completion/failure counts. Failures are shown in host status, and subsequent queued commands are still attempted once; no failed command is replayed. The completion callback performs a single host refresh. Next/previous schedule a cancellable late-artwork task without delaying the queue for an entire refresh burst. The normal host polling loop continues.
 
 Commands live in memory, not a persistent replay log. Quitting the host discards pending work. This change cannot recover clicks that WidgetKit never delivers; receipt logging separates that case from commands accepted but not completed.
+
+## Running application icon
+
+Finder successfully loaded the ICNS, and NSRunningApplication reported the correct installed bundle/icon, but the user still observed a generic Dock tile after full restarts. This does not establish the exact Dock-side root cause. The host now explicitly resolves CFBundleIconFile from its own bundle and assigns the valid image to NSApplication.applicationIconImage in applicationDidFinishLaunching. Missing metadata/resources do not overwrite the existing icon. The widget has no startup icon override.
+
+The assignment is logged under subsystem `com.sgorman71.remote-media`, category `Startup`, as a success Boolean. This confirms app-side execution, not the final Dock rendering. The image remains bundled for Finder, Launch Services and initial launch presentation.
