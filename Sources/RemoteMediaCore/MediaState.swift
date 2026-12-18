@@ -1,0 +1,73 @@
+import Foundation
+
+public struct MediaState: Codable, Equatable, Sendable {
+    public var player: String
+    public var title: String
+    public var artist: String
+    public var album: String
+    public var artworkURL: String
+    public var position: Double
+    public var duration: Double
+    public var isPlaying: Bool
+    public var canSeek: Bool
+    public var sampledAt: Date
+    public var available: Bool
+
+    public init(properties: [String: String], now: Date = Date()) throws {
+        guard let player = properties["player"], !player.isEmpty,
+              let position = Double(properties["position"] ?? ""),
+              let duration = Double(properties["length"] ?? ""),
+              let playing = properties["isPlaying"], ["true", "false"].contains(playing),
+              position.isFinite, duration.isFinite, position >= 0, duration >= 0 else {
+            throw BridgeError.unavailable("No active media session. Start playback on Android, then reconnect.")
+        }
+        self.player = player
+        title = properties["title"] ?? ""
+        artist = properties["artist"] ?? ""
+        album = properties["album"] ?? ""
+        artworkURL = properties["localAlbumArtUrl"] ?? ""
+        self.position = position / 1000
+        self.duration = duration / 1000
+        isPlaying = playing == "true"
+        canSeek = properties["canSeek"] == "true" && duration > 0
+        sampledAt = now
+        available = true
+    }
+
+    public func elapsed(at date: Date) -> Double {
+        let advance = isPlaying && available ? max(0, date.timeIntervalSince(sampledAt)) : 0
+        let result = max(0, position + advance)
+        return duration > 0 ? min(duration, result) : result
+    }
+}
+
+public struct ConnectionSettings: Codable, Equatable, Sendable {
+    public var deviceID = ""
+    public var player = "Symfonium"
+    public var dbusExecutable = "/opt/homebrew/bin/dbus-send"
+    public var busAddress = ""
+    public init() {}
+}
+
+public struct RemoteDevice: Identifiable, Equatable, Sendable {
+    public let id: String
+    public let name: String
+}
+
+public enum MediaCommand: String, Codable, Sendable {
+    case play = "Play", pause = "Pause", next = "Next", previous = "Previous"
+}
+
+public enum BridgeError: LocalizedError {
+    case unavailable(String)
+    public var errorDescription: String? {
+        switch self { case .unavailable(let message): return message }
+    }
+}
+
+public protocol MediaBridge: Sendable {
+    func discover(settings: ConnectionSettings) async throws -> [RemoteDevice]
+    func read(settings: ConnectionSettings) async throws -> MediaState
+    func send(_ command: MediaCommand, settings: ConnectionSettings) async throws
+    func seek(to seconds: Double, settings: ConnectionSettings) async throws
+}

@@ -1,0 +1,136 @@
+import SwiftUI
+import RemoteMediaCore
+
+@main
+struct RemoteMediaApp: App {
+    @StateObject private var model = PlayerModel()
+    var body: some Scene {
+        WindowGroup("Remote Media") {
+            PlayerView(model: model)
+                .task { await model.run() }
+        }
+        .defaultSize(width: 390, height: 530)
+        .windowResizability(.contentSize)
+    }
+}
+
+struct PlayerView: View {
+    @ObservedObject var model: PlayerModel
+    @State private var showSettings = false
+    @State private var alwaysOnTop = false
+    @State private var dragPosition: Double?
+
+    var body: some View {
+        VStack(spacing: 16) {
+            HStack {
+                Label("Remote Media", systemImage: "hifispeaker.fill").font(.headline)
+                Spacer()
+                Button { alwaysOnTop.toggle() } label: {
+                    Image(systemName: alwaysOnTop ? "pin.fill" : "pin")
+                }.help("Keep window on top")
+                Button { showSettings.toggle() } label: { Image(systemName: "gearshape") }
+                    .help("Connection settings")
+            }
+            artwork
+            VStack(spacing: 4) {
+                Text(model.state?.title.isEmpty == false ? model.state!.title : "Ready to connect")
+                    .font(.title3.weight(.semibold)).lineLimit(2)
+                Text(model.state?.artist ?? "Play music on your Android device")
+                    .foregroundStyle(.secondary).lineLimit(1)
+                Text(model.state?.album ?? "").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+            TimelineView(.periodic(from: .now, by: 0.25)) { context in
+                let elapsed = dragPosition ?? model.state?.elapsed(at: context.date) ?? 0
+                let duration = model.state?.duration ?? 0
+                VStack(spacing: 4) {
+                    Slider(value: Binding(get: { min(elapsed, max(1, duration)) }, set: { dragPosition = $0 }),
+                           in: 0...max(1, duration), onEditingChanged: { editing in
+                        if !editing, let position = dragPosition {
+                            Task { await model.seek(position); dragPosition = nil }
+                        }
+                    })
+                    .disabled(!model.connected || model.state?.canSeek != true)
+                    HStack {
+                        Text(time(elapsed)); Spacer(); Text(time(duration))
+                    }.font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                }
+            }
+            HStack(spacing: 38) {
+                Button { Task { await model.send(.previous) } } label: {
+                    Image(systemName: "backward.end.fill").font(.title2)
+                }.help("Previous track")
+                Button { Task { await model.send(model.state?.isPlaying == true ? .pause : .play) } } label: {
+                    Image(systemName: model.state?.isPlaying == true ? "pause.circle.fill" : "play.circle.fill")
+                        .font(.system(size: 48))
+                }.help("Play or pause")
+                Button { Task { await model.send(.next) } } label: {
+                    Image(systemName: "forward.end.fill").font(.title2)
+                }.help("Next track")
+            }.buttonStyle(.plain).disabled(!model.connected)
+            HStack(alignment: .top, spacing: 6) {
+                Circle().fill(model.connected ? Color.green : Color.orange).frame(width: 6, height: 6).padding(.top, 4)
+                Text(model.status).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if !model.connected {
+                    Button("Reconnect") { Task { await model.reconnect() } }.font(.caption)
+                }
+            }
+        }
+        .padding(22).frame(width: 390)
+        .background(WindowLevelReader(alwaysOnTop: alwaysOnTop))
+        .sheet(isPresented: $showSettings) { connectionSettings }
+    }
+
+    private var artwork: some View {
+        Group {
+            if let image = model.artwork {
+                Image(nsImage: image).resizable().scaledToFit()
+            } else {
+                RoundedRectangle(cornerRadius: 14).fill(.quaternary)
+                    .overlay(Image(systemName: "music.note").font(.system(size: 64)).foregroundStyle(.secondary))
+            }
+        }
+        .frame(width: 240, height: 240).clipShape(RoundedRectangle(cornerRadius: 14))
+        .opacity(model.connected ? 1 : 0.5)
+        .accessibilityLabel("Album artwork")
+    }
+
+    private var connectionSettings: some View {
+        Form {
+            Text("Connection").font(.title2)
+            Picker("Android device", selection: $model.settings.deviceID) {
+                Text("Select a device").tag("")
+                ForEach(model.devices) { device in Text(device.name).tag(device.id) }
+                if !model.settings.deviceID.isEmpty && !model.devices.contains(where: { $0.id == model.settings.deviceID }) {
+                    Text("Saved device (unavailable)").tag(model.settings.deviceID)
+                }
+            }
+            TextField("Player name", text: $model.settings.player)
+            TextField("dbus-send path", text: $model.settings.dbusExecutable)
+            TextField("D-Bus address (optional)", text: $model.settings.busAddress)
+            Text("Use the player name exposed by KDE Connect. Leave the address blank for automatic discovery. KDE Connect must already be paired and running.")
+                .font(.caption).foregroundStyle(.secondary)
+            HStack {
+                Button("Refresh devices") { Task { await model.reconnect() } }
+                Spacer()
+                Button("Save & connect") {
+                    showSettings = false
+                    Task { await model.reconnect() }
+                }.keyboardShortcut(.defaultAction)
+            }
+        }.padding(24).frame(width: 490)
+    }
+    private func time(_ seconds: Double) -> String {
+        let total = Int(max(0, seconds))
+        return total >= 3600 ? String(format: "%d:%02d:%02d", total / 3600, total / 60 % 60, total % 60)
+            : String(format: "%d:%02d", total / 60, total % 60)
+    }
+}
+
+private struct WindowLevelReader: NSViewRepresentable {
+    let alwaysOnTop: Bool
+    func makeNSView(context: Context) -> NSView { NSView() }
+    func updateNSView(_ view: NSView, context: Context) {
+        DispatchQueue.main.async { view.window?.level = alwaysOnTop ? .floating : .normal }
+    }
+}
