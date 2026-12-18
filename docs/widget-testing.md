@@ -43,3 +43,7 @@ REMOTE_MEDIA_LIVE_VOLUME=1 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Develo
 ```
 
 The hardware test queues two down presses immediately (up if near zero), verifies a two-step result, then queues the inverse pair to restore the starting value. It does not synthesize widget clicks.
+
+## Background comparison (0.3.2)
+
+Compare Remote Media alongside News/Calendar/Stocks in dark appearance. The flat black fill is replaced by a subtle vertical charcoal-to-near-black gradient, retaining the system border. Exact visual matching remains for user confirmation on the desktop.

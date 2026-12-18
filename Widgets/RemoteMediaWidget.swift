@@ -53,7 +53,13 @@ struct MediaWidgetView: View {
             }
         }
         .foregroundStyle(.white)
-        .containerBackground(.black, for: .widget)
+        .containerBackground(for: .widget) {
+            LinearGradient(stops: [
+                .init(color: Color(white: 0.14), location: 0),
+                .init(color: Color(white: 0.075), location: 0.55),
+                .init(color: Color(white: 0.025), location: 1)
+            ], startPoint: .top, endPoint: .bottom)
+        }
         .widgetURL(URL(string: "remotemedia://player"))
     }
     private var controls: some View {

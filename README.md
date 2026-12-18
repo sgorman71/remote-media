@@ -4,7 +4,7 @@ A native SwiftUI mini-player that controls media playing on an Android device fr
 
 ## App and desktop widget
 
-The app provides album artwork, title/artist/album, elapsed time/duration, seeking, previous/play/pause/next, connection status, and optional always-on-top. Medium and large desktop widgets use a black background, tall artwork on the left, and now-playing details, date-based progress, playback controls and one-step volume buttons on the right. The app uses an already paired KDE Connect daemon and never launches another daemon.
+The app provides album artwork, title/artist/album, elapsed time/duration, seeking, previous/play/pause/next, connection status, and optional always-on-top. Medium and large desktop widgets use a subtle charcoal-to-near-black gradient background, tall artwork on the left, and now-playing details, date-based progress, playback controls and one-step volume buttons on the right. The app uses an already paired KDE Connect daemon and never launches another daemon.
 
 ## Requirements
 

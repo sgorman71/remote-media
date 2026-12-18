@@ -32,7 +32,7 @@ The widget-enabled development app and extension use the existing Apple Developm
 
 ## Widget refinement
 
-The medium layout reserves the full available content height for the artwork on the left. The right side contains title/artist/album, progress/time and five controls (volume down, previous, play/pause, next, volume up). The large widget uses the same split with a proportional artwork column. Artwork fills its column and can crop in a tall large widget. Background is explicitly black and not removable; primary content is white with subdued white secondary text.
+The medium layout reserves the full available content height for the artwork on the left. The right side contains title/artist/album, progress/time and five controls (volume down, previous, play/pause, next, volume up). The large widget uses the same split with a proportional artwork column. Artwork fills its column and can crop in a tall large widget. Background is a vertical charcoal-to-near-black gradient (white levels 0.14 → 0.075 → 0.025), is not removable, and retains the system widget border; primary content is white with subdued white secondary text.
 
 `WidgetReloadPolicy` defers the first new-track reload for at most 0.8 seconds if artwork is still missing or unchanged. New artwork releases that reload immediately; missing artwork cannot defer metadata indefinitely. A later artwork arrival still reloads. Track commands trigger a separate short artwork refresh task after execution; widget intents do not wait for that task. Scheduling delays remain under WidgetKit's control.
 

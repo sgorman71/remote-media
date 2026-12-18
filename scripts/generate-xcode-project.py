@@ -29,7 +29,7 @@ for target in ['app','widget']:
             DEVELOPMENT_TEAM='7STVD262V9', CODE_SIGN_STYLE='Manual', CODE_SIGN_IDENTITY='Apple Development',
             CODE_SIGN_ENTITLEMENTS=f'packaging/{target}.entitlements',
             INFOPLIST_FILE='packaging/info.plist' if target=='app' else 'packaging/widget-info.plist',
-            GENERATE_INFOPLIST_FILE='YES', CURRENT_PROJECT_VERSION='4', MARKETING_VERSION='0.3.1',
+            GENERATE_INFOPLIST_FILE='YES', CURRENT_PROJECT_VERSION='5', MARKETING_VERSION='0.3.2',
             SWIFT_OPTIMIZATION_LEVEL='-Onone' if config=='Debug' else '-O',
             LD_RUNPATH_SEARCH_PATHS=['$(inherited)','@executable_path/../Frameworks','@executable_path/../../../../Frameworks'],
             ENABLE_HARDENED_RUNTIME='YES', ENABLE_APP_SANDBOX='NO' if target=='app' else 'YES',

@@ -51,3 +51,9 @@ Long-duration progress drift, actual network-loss recovery, Mac sleep/wake, R9 r
 - Opt-in R9 burst test passed separately: two commands enqueued without waiting produced exactly two volume steps; two inverse commands restored the starting volume. All four were counted completed, with no failures.
 - Signed arm64 Release build, SwiftPM compatibility build, installed bundle signature, plist/project and whitespace checks pass.
 - Actual rapid widget event delivery remains user-tested. The queue test proves preservation after host acceptance, not delivery by WidgetKit. Received/completed/failed command logs were added for diagnosis.
+
+## Charcoal background, version 0.3.2
+
+- Replaced flat black widget fill with a subtle vertical charcoal-to-near-black gradient to approximate the supplied News/Calendar/Stocks reference. Exact desktop visual match remains for user confirmation.
+- Fourteen ordinary tests passed; two opt-in hardware tests skipped. SwiftPM compatibility and signed arm64 Release builds passed. Source/installed signatures, plist/project validation and whitespace checks passed.
+- Installed and registered the updated app/widget at `/Applications/Remote Media.app`. No live hardware command tests were needed for this visual change.
