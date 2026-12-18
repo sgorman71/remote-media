@@ -37,3 +37,5 @@ The certificate display-name suffix is not its team identifier: the verified cer
 Xcode emits existing CoreDevice/CoreSimulator compatibility diagnostics on this machine. These did not prevent the successful native macOS Debug build; simulator targets are outside scope.
 
 Icon generation: `scripts/generate-icon.swift` uses AppKit vector drawing; `scripts/generate-icon.sh` builds exact 16–1024 pixel PNG representations and calls macOS iconutil. The resulting original ICNS resource is embedded by Xcode. No image-generation service or new package is required.
+
+Widget command diagnostics use the built-in OSLog Logger with subsystem `com.sgorman71.remote-media` and category `WidgetCommands`. Logs contain command names and per-process IDs/counts; connection details and track metadata are not logged. No extra logging tool or package is installed.

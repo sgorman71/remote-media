@@ -137,7 +137,12 @@ private struct WindowLevelReader: NSViewRepresentable {
 }
 
 @MainActor
-enum HostServices { static let model = PlayerModel() }
+enum HostServices {
+    static let model = PlayerModel()
+    static let widgetCommands = MediaCommandQueue(bridge: KDEConnectBridge()) { command, error in
+        await model.widgetCommandFinished(command, error: error)
+    }
+}
 
 @MainActor
 final class RemoteMediaDelegate: NSObject, NSApplicationDelegate {

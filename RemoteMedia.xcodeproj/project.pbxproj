@@ -77,8 +77,8 @@
 "CODE_SIGN_ENTITLEMENTS" = "packaging/app.entitlements";
 "INFOPLIST_FILE" = "packaging/info.plist";
 "GENERATE_INFOPLIST_FILE" = "YES";
-"CURRENT_PROJECT_VERSION" = "3";
-"MARKETING_VERSION" = "0.3.0";
+"CURRENT_PROJECT_VERSION" = "4";
+"MARKETING_VERSION" = "0.3.1";
 "SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
 "LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)","@executable_path/../Frameworks","@executable_path/../../../../Frameworks");
 "ENABLE_HARDENED_RUNTIME" = "YES";
@@ -103,8 +103,8 @@
 "CODE_SIGN_ENTITLEMENTS" = "packaging/app.entitlements";
 "INFOPLIST_FILE" = "packaging/info.plist";
 "GENERATE_INFOPLIST_FILE" = "YES";
-"CURRENT_PROJECT_VERSION" = "3";
-"MARKETING_VERSION" = "0.3.0";
+"CURRENT_PROJECT_VERSION" = "4";
+"MARKETING_VERSION" = "0.3.1";
 "SWIFT_OPTIMIZATION_LEVEL" = "-O";
 "LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)","@executable_path/../Frameworks","@executable_path/../../../../Frameworks");
 "ENABLE_HARDENED_RUNTIME" = "YES";
@@ -135,8 +135,8 @@
 "CODE_SIGN_ENTITLEMENTS" = "packaging/widget.entitlements";
 "INFOPLIST_FILE" = "packaging/widget-info.plist";
 "GENERATE_INFOPLIST_FILE" = "YES";
-"CURRENT_PROJECT_VERSION" = "3";
-"MARKETING_VERSION" = "0.3.0";
+"CURRENT_PROJECT_VERSION" = "4";
+"MARKETING_VERSION" = "0.3.1";
 "SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
 "LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)","@executable_path/../Frameworks","@executable_path/../../../../Frameworks");
 "ENABLE_HARDENED_RUNTIME" = "YES";
@@ -161,8 +161,8 @@
 "CODE_SIGN_ENTITLEMENTS" = "packaging/widget.entitlements";
 "INFOPLIST_FILE" = "packaging/widget-info.plist";
 "GENERATE_INFOPLIST_FILE" = "YES";
-"CURRENT_PROJECT_VERSION" = "3";
-"MARKETING_VERSION" = "0.3.0";
+"CURRENT_PROJECT_VERSION" = "4";
+"MARKETING_VERSION" = "0.3.1";
 "SWIFT_OPTIMIZATION_LEVEL" = "-O";
 "LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)","@executable_path/../Frameworks","@executable_path/../../../../Frameworks");
 "ENABLE_HARDENED_RUNTIME" = "YES";

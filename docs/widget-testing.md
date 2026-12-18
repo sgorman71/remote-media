@@ -33,3 +33,13 @@ REMOTE_MEDIA_LIVE_VOLUME=1 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Develo
 ```
 
 It uses the sole paired reachable device, lowers volume one step (raises if already at zero), and restores the starting value. Use only with the intended R9 connected. If it fails, inspect the R9 volume before retrying.
+
+## Rapid-press acceptance (0.3.1)
+
+With the host open, rapidly click volume up twice, then down twice. Confirm exactly two R9 steps in each direction. Repeat for a larger burst and for next/previous where practical. Watch WidgetCommands logs (README) for one received ID per delivered press and one matching completion/failure. Missing received IDs indicate that a click did not enter the queue. The queue/core integration test passed, but actual macOS widget event delivery still requires this manual test.
+
+```sh
+REMOTE_MEDIA_LIVE_VOLUME=1 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test --filter CommandQueueTests/testLiveR9TwoPressBurstWhenRequested
+```
+
+The hardware test queues two down presses immediately (up if near zero), verifies a two-step result, then queues the inverse pair to restore the starting value. It does not synthesize widget clicks.

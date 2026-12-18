@@ -18,6 +18,7 @@ final class PlayerModel: ObservableObject {
     private var generation = 0
     private var commandInFlight = false
     private var widgetReloadPolicy = WidgetReloadPolicy()
+    private var artworkRefreshTask: Task<Void, Never>?
 
     init(bridge: any MediaBridge = KDEConnectBridge(), store: SharedStore = SharedStore()) {
         self.bridge = bridge
@@ -71,12 +72,21 @@ final class PlayerModel: ObservableObject {
         }
     }
 
-    func refreshAfterWidgetCommand() async {
-        // Capture metadata and late artwork before the intent completes, when
-        // WidgetKit performs its own post-interaction timeline reload.
-        for _ in 0..<5 {
-            await refresh()
-            try? await Task.sleep(for: .milliseconds(200))
+    func widgetCommandFinished(_ command: MediaCommand, error: String?) async {
+        if let error {
+            fail(BridgeError.unavailable("Widget command failed: " + error))
+            return
+        }
+        await refresh()
+        guard command == .next || command == .previous else { return }
+        // Late artwork refresh is independent of command acceptance/execution.
+        artworkRefreshTask?.cancel()
+        artworkRefreshTask = Task { [weak self] in
+            for _ in 0..<5 {
+                do { try await Task.sleep(for: .milliseconds(200)) }
+                catch { return }
+                await self?.refresh()
+            }
         }
     }
 

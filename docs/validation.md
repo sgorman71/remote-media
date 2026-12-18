@@ -44,3 +44,10 @@ Long-duration progress drift, actual network-loss recovery, Mac sleep/wake, R9 r
 - The opt-in live R9 volume test passed separately through KDEConnectBridge: one-step change acknowledged and starting level restored. Android dumpsys confirmed media volume afterward. Native R9 down-button test changed 16 → 15; restored by one up press. Native volume changes did not immediately update KDE's cached value; this limitation is documented.
 - The generated 512-pixel app icon was visually inspected. App icon bundles exact representations from 16 to 1024 pixels.
 - Revised widget layout/black background and actual widget volume-button interactions remain for user acceptance. WidgetKit refresh latency cannot be eliminated by host reload requests.
+
+## Rapid command queue, version 0.3.1
+
+- Default suite: 16 tests, 2 opt-in hardware tests skipped, zero failures (14 ordinary tests pass). Added rapid mixed-command FIFO/no-overlap checks and failure counting/no-retry behavior, including settings captured per press and reuse after idle.
+- Opt-in R9 burst test passed separately: two commands enqueued without waiting produced exactly two volume steps; two inverse commands restored the starting volume. All four were counted completed, with no failures.
+- Signed arm64 Release build, SwiftPM compatibility build, installed bundle signature, plist/project and whitespace checks pass.
+- Actual rapid widget event delivery remains user-tested. The queue test proves preservation after host acceptance, not delivery by WidgetKit. Received/completed/failed command logs were added for diagnosis.

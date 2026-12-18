@@ -47,16 +47,15 @@ struct VolumeUpRemoteMediaIntent: AudioPlaybackIntent {
         return .result()
     }
 }
-#if !REMOTE_MEDIA_WIDGET
-private let intentBridge = KDEConnectBridge()
-#endif
 private func runCommand(_ command: MediaCommand) async throws {
     #if REMOTE_MEDIA_WIDGET
     throw BridgeError.unavailable("Open Remote Media to control Android playback.")
     #else
     let store = SharedStore()
     try store.migrateLegacySettingsIfNeeded()
-    try await intentBridge.send(command, settings: store.settings())
-    await HostServices.model.refreshAfterWidgetCommand()
+    // Return as soon as the host owns the press. Remote acknowledgement and
+    // artwork refresh must not keep the widget button's intent in flight.
+    let queue = await HostServices.widgetCommands
+    await queue.enqueue(command, settings: store.settings())
     #endif
 }

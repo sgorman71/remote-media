@@ -59,3 +59,15 @@ The initial backend uses `dbus-send` text output rather than a native D-Bus libr
 See [tools](docs/tooling.md), [POC findings](docs/poc-results.md), and [validation](docs/validation.md).
 
 Artwork reloads coalesce a track change with its artwork for up to 0.8 seconds after first observation; a late artwork arrival requests another reload. WidgetKit still controls delivery latency. KDE Connect can temporarily retain a stale volume value after native R9 knob/button changes; one-step buttons use the reported remote level, wait for acknowledgement, and are serialized within the host intent bridge. No automatic volume changes are made during polling.
+
+## Rapid widget presses
+
+Widget intents enqueue commands into the running host and return immediately after acceptance. A retained FIFO queue sends each accepted command once, in order; volume acknowledgement stays in the worker. Track/artwork refresh happens independently and does not hold the widget intent open. Closing the window keeps the host/queue alive; quitting stops them and discards any pending in-memory commands.
+
+To diagnose missed presses, run:
+
+```sh
+/usr/bin/log stream --style compact --predicate 'subsystem == "com.sgorman71.remote-media" AND category == "WidgetCommands"'
+```
+
+Each delivered/accepted press logs `received id=…`, followed by `completed` or `failed` with the same ID. IDs and counts reset when the host restarts. No retry occurs automatically. A click without a `received` entry was not accepted by this process; that may indicate WidgetKit delivery or an earlier intent failure. Completed means the bridge returned successfully, including volume acknowledgement for volume commands; it does not prove a next/previous track transition. Actual rapid widget clicking still needs user verification.
