@@ -54,7 +54,7 @@ The assignment is logged under subsystem `com.sgorman71.remote-media`, category 
 
 ## Menu-bar lifecycle (0.4.0)
 
-The signed host declares LSUIElement and runs with accessory activation policy, without a Dock tile. A SwiftUI MenuBarExtra provides Open Player and Quit Remote Media. The player uses a named WindowGroup so the menu can reopen it. The application delegate retains the connection task independently of windows and declines termination when the last window closes. Quitting the host terminates its polling and in-memory command queue; no separate daemon/login item is installed.
+The signed host declares LSUIElement and runs with accessory activation policy, without a Dock tile. A SwiftUI MenuBarExtra provides Open Player and Quit Remote Media. The player uses a named single-instance SwiftUI Window so menu/background opens reuse the same window. WindowGroup previously allowed duplicate player windows. The application delegate retains the connection task independently of windows and declines termination when the last window closes. Quitting the host terminates its polling and in-memory command queue; no separate daemon/login item is installed.
 
 ## Expired-session resume
 

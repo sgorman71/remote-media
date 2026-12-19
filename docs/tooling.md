@@ -43,3 +43,11 @@ Widget command diagnostics use the built-in OSLog Logger with subsystem `com.sgo
 App-only icon regression tests live in `RemoteMediaAppTests` and run with `swift test`. They validate declared ICNS names with/without extensions and preservation of the existing icon when metadata/resources are unavailable. They use temporary bundles and do not reset global icon caches.
 
 The menu-bar host uses SwiftUI MenuBarExtra with LSUIElement. NSRunningApplication activation policy 1 confirms the installed host is an accessory without a Dock tile. The app icon remains a Finder/bundle resource.
+
+## Replacing an installed development build
+
+A running WidgetKit extension can retain the previous binary after its app bundle is replaced. For a local upgrade, stop only Remote Media's host and widget-extension processes, copy the signed full app bundle to /Applications, and launch that installed copy. Match the executable path from `ps -axo pid,comm`; an anchored `pgrep -f` pattern can miss a process with extra launch arguments. Do not restart KDE Connect or unrelated widget processes.
+
+Use `pluginkit -m -A -D -v -i com.sgorman71.remote-media.widget` to inspect duplicate registrations. During this fix, four development registrations were removed with `pluginkit -r` using their exact extension paths, preserving every development file. The installed extension was added with `pluginkit -a '/Applications/Remote Media.app/Contents/PlugIns/RemoteMediaWidget.appex'` and selected with `pluginkit -e use -i com.sgorman71.remote-media.widget`. One selected installed 0.5.1 registration remained. Xcode may register a development copy again on a future build; this cleanup is an installation step, not automatic runtime behavior.
+
+Fresh-timeline delivery was verified in the RemoteMediaWidget process logs: the new installed process reported a successful systemMedium timeline request. A reload API request alone does not establish that a visible widget has updated.

@@ -7,7 +7,7 @@ struct RemoteMediaApp: App {
     @NSApplicationDelegateAdaptor(RemoteMediaDelegate.self) private var delegate
     @StateObject private var model = HostServices.model
     var body: some Scene {
-        WindowGroup("Remote Media", id: "player") {
+        Window("Remote Media", id: "player") {
             PlayerView(model: model)
 
         }

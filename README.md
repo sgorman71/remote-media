@@ -96,7 +96,7 @@ For regular use, install the **complete app bundle** in `/Applications` and laun
 
 **Keep both Remote Media and the paired KDE Connect instance running.** Remote Media stays in the menu bar when its player window closes. Quitting it stops updates and commands. It does not install a login item or auto-start service.
 
-The widget's center control plays/pauses; adjacent controls select previous/next; outer speaker controls change volume. The widget progress bar is read-only—seek in the mini-player. For expired Symfonium sessions, enable the optional [resume bridge](docs/session-resume.md); both interfaces show **Press Play to resume**, then **Resuming…** until playback is confirmed. Widget commands keep the player minimized or closed, including when macOS reopens the running host after idle time. Tapping the widget background or choosing **Open Player** explicitly opens the player.
+The widget's center control plays/pauses; adjacent controls select previous/next; outer speaker controls change volume. The widget progress bar is read-only—seek in the mini-player. For expired Symfonium sessions, enable the optional [resume bridge](docs/session-resume.md); both interfaces show **Press Play to resume**, then **Resuming…** until playback is confirmed. Widget commands keep the player minimized or closed, including when macOS reopens the running host after idle time. Tapping the widget background or choosing **Open Player** opens or focuses the single player window; repeated opens do not create duplicates.
 
 ## Architecture and local data
 
