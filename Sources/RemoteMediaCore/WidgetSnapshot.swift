@@ -21,7 +21,7 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
             result.available = false
             result.canResume = false
             result.isResuming = false
-            result.statusMessage = "Open app to reconnect"
+            result.statusMessage = "Open from menu bar to reconnect"
         }
         return result
     }

@@ -25,32 +25,45 @@ struct MediaProvider: TimelineProvider {
 struct MediaWidgetView: View {
     let entry: MediaEntry
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetContentMargins) private var margins
     private var state: MediaState? { entry.snapshot?.displayState(at: entry.date) }
     private var available: Bool { state?.available == true }
 
     var body: some View {
         GeometryReader { geometry in
-            let artWidth = family == .systemLarge ? geometry.size.width * 0.43 : geometry.size.height
-            HStack(spacing: 12) {
-                artwork.frame(width: artWidth, height: geometry.size.height)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                    .accessibilityLabel("Album artwork")
-                VStack(alignment: .leading, spacing: family == .systemLarge ? 12 : 5) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(state?.title.isEmpty == false ? state!.title : "Remote Media")
-                            .font(.headline).lineLimit(2)
-                        Text(state?.artist ?? "Start playback on Android")
-                            .font(.caption).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
-                        Text(state?.album ?? "").font(.caption2).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
-                    }
-                    Spacer(minLength: 0)
-                    progress
-                    controls
-                    if !available || state?.isResuming == true || state?.statusMessage != nil {
-                        Text(state?.controlStatus ?? "Open app to reconnect").font(.caption2).foregroundStyle(.white.opacity(0.7))
-                    }
-                }.frame(maxWidth: .infinity, alignment: .leading)
-            }
+            let width = max(0, geometry.size.width - margins.leading - margins.trailing)
+            let height = max(0, geometry.size.height - margins.top - margins.bottom)
+            let artWidth = family == .systemLarge ? width * 0.43 : height
+            ZStack {
+                Button(intent: IgnoreWidgetTapIntent()) {
+                    Color.clear.contentShape(Rectangle())
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }.buttonStyle(.plain).accessibilityHidden(true)
+                HStack(spacing: 12) {
+                    artwork.frame(width: artWidth, height: height)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                        .accessibilityLabel("Album artwork")
+                        .allowsHitTesting(false)
+                    VStack(alignment: .leading, spacing: family == .systemLarge ? 12 : 5) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(state?.title.isEmpty == false ? state!.title : "Remote Media")
+                                .font(.headline).lineLimit(2)
+                            Text(state?.artist ?? "Start playback on Android")
+                                .font(.caption).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
+                            Text(state?.album ?? "").font(.caption2).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
+                        }.allowsHitTesting(false)
+                        Spacer(minLength: 0)
+                        progress.allowsHitTesting(false)
+                        controls
+                        if !available || state?.isResuming == true || state?.statusMessage != nil {
+                            Text(state?.controlStatus ?? "Open from menu bar to reconnect")
+                                .font(.caption2).foregroundStyle(.white.opacity(0.7))
+                                .multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                                .allowsHitTesting(false)
+                        }
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                }.padding(margins)
+            }.frame(width: geometry.size.width, height: geometry.size.height)
         }
         .foregroundStyle(.white)
         .containerBackground(for: .widget) {
@@ -60,7 +73,6 @@ struct MediaWidgetView: View {
                 .init(color: Color(white: 0.025), location: 1)
             ], startPoint: .top, endPoint: .bottom)
         }
-        .widgetURL(URL(string: "remotemedia://player"))
     }
     private var controls: some View {
         HStack(spacing: 0) {
@@ -147,6 +159,7 @@ struct RemoteMediaWidget: Widget {
         .configurationDisplayName("Remote Media")
         .description("Artwork, now playing, playback and volume controls for Android.")
         .containerBackgroundRemovable(false)
+        .contentMarginsDisabled()
         .supportedFamilies([.systemMedium, .systemLarge])
     }
 }

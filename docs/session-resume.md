@@ -19,7 +19,7 @@ With a live session, Play uses normal KDE Connect media control. Without one, an
 
 The app and widget publish **Resuming…** while the host waits for the configured player to become available and report playback. A successful D-Bus call or sent notification is not treated as playback confirmation. The bridge checks up to 50 times at 100 ms intervals; D-Bus call time adds to that wait. It sends no automatic repeat Ping. If playback is not confirmed, a visible error invites another Play press. The R9 remains connected if it is still reachable.
 
-When the R9 is unreachable or unpaired, no resume request is sent. Controls are disabled and the app reports the connection problem. A widget snapshot whose five-minute lease expires also disables Play and asks to open the app. The host must keep running for fresh widget state and commands.
+When the R9 is unreachable or unpaired, no resume request is sent. Controls are disabled and the app reports the connection problem. A widget snapshot whose five-minute lease expires also disables Play and asks to open the player from the menu bar. The host must keep running for fresh widget state and commands.
 
 ## Compatibility and limits
 
@@ -36,3 +36,7 @@ The current macro is intentionally Symfonium-specific. Other players retain norm
 - `REMOTE_MEDIA_LIVE_RESUME=1 swift test --filter ResumeModelTests.testLiveAppAndWidgetIntentResumeWhenRequested`: uses saved legacy R9 connection settings, temporarily enables fallback in that test process, exercises the real app model and actual widget Play intent after two session expirations, restores the prior settings, and leaves playback paused. Requires the installed Android macro. It issues no ADB commands.
 
 The user requested logical network-only validation rather than physically removing the USB cable. Report those results separately from a physical cable-disconnection test.
+
+## Player presentation
+
+Widget controls never present the player window, including when macOS starts the host to execute an intent. Non-control taps are no-ops; the player-opening URL route has been removed. Use only menu-bar Open Player to show the player. Press Play to resume and Resuming… are centered directly below Play in both interfaces.

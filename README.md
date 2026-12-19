@@ -88,7 +88,7 @@ For regular use, install the **complete app bundle** in `/Applications` and laun
 
 ## Connect and use the widget
 
-1. Open Remote Media from Applications or its menu-bar speaker icon.
+1. Launch Remote Media from Applications to start its menu-bar host. Choose **Open Player** from the menu-bar speaker icon when you want the player window.
 2. In Connection settings, select the paired Android device and enter the KDE Connect player name, normally `Symfonium`. A sole reachable paired device is selected automatically.
 3. The default `dbus-send` path is `/opt/homebrew/bin/dbus-send`. Change it for another Homebrew prefix or installation. Leave the D-Bus address blank for automatic socket discovery.
 4. Confirm artwork and playback details appear in the mini-player.
@@ -96,7 +96,7 @@ For regular use, install the **complete app bundle** in `/Applications` and laun
 
 **Keep both Remote Media and the paired KDE Connect instance running.** Remote Media stays in the menu bar when its player window closes. Quitting it stops updates and commands. It does not install a login item or auto-start service.
 
-The widget's center control plays/pauses; adjacent controls select previous/next; outer speaker controls change volume. The widget progress bar is read-only—seek in the mini-player. For expired Symfonium sessions, enable the optional [resume bridge](docs/session-resume.md); both interfaces show **Press Play to resume**, then **Resuming…** until playback is confirmed. Widget commands keep the player minimized or closed, including when macOS reopens the running host after idle time. Tapping the widget background or choosing **Open Player** opens or focuses the single player window; repeated opens do not create duplicates.
+The widget's center control plays/pauses; adjacent controls select previous/next; outer speaker controls change volume. The widget progress bar is read-only—seek in the mini-player. For expired Symfonium sessions, enable the optional [resume bridge](docs/session-resume.md); both interfaces show **Press Play to resume**, then **Resuming…** until playback is confirmed. Widget commands keep the player minimized or closed, including when macOS reopens the running host after idle time. Only menu-bar **Open Player** opens or focuses the single player window. Widget artwork, labels, progress, padding, and background taps do nothing; playback buttons work without presenting the player. Resume prompts are centered beneath Play in both interfaces.
 
 ## Architecture and local data
 

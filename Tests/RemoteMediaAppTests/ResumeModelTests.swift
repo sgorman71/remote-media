@@ -143,6 +143,7 @@ final class ResumeModelTests: XCTestCase {
             XCTAssertEqual(model.state?.isPlaying, true)
             XCTAssertEqual(model.state?.available, true)
             XCTAssertEqual(model.state?.title, title)
+            XCTAssertNil(HostServices.playerWindow.window, "Playback intents must not open the player")
             XCTAssertEqual(store.widgetSnapshot()?.state.isPlaying, true)
         }
         await model.send(.pause)

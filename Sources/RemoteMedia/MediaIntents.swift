@@ -2,6 +2,15 @@ import AppIntents
 import RemoteMediaCore
 import WidgetKit
 
+// Non-control widget areas must consume taps instead of launching the host.
+// A plain AppIntent can execute entirely in the extension, with no window effect.
+struct IgnoreWidgetTapIntent: AppIntent {
+    static var openAppWhenRun: Bool { false }
+    static var isDiscoverable: Bool { false }
+    static var title: LocalizedStringResource = "Widget Background"
+    func perform() async throws -> some IntentResult { .result() }
+}
+
 // AudioPlaybackIntent routes widget button execution to the host app process.
 // The extension has no D-Bus or child-process execution path.
 struct PlayRemoteMediaIntent: AudioPlaybackIntent {
@@ -55,7 +64,7 @@ struct VolumeUpRemoteMediaIntent: AudioPlaybackIntent {
 }
 private func runCommand(_ command: MediaCommand) async throws {
     #if REMOTE_MEDIA_WIDGET
-    throw BridgeError.unavailable("Open Remote Media to control Android playback.")
+    throw BridgeError.unavailable("Open Remote Media from the menu bar to control Android playback.")
     #else
     let store = SharedStore()
     try store.migrateLegacySettingsIfNeeded()

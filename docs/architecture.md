@@ -22,7 +22,7 @@ Both targets use the macOS team-prefixed App Group `7STVD262V9.remote-media`. Th
 
 Shared `AudioPlaybackIntent` types are compiled into app and extension. Apple routes them to the host process for execution; the extension's conditional implementation rejects execution rather than launching a child process. The host accepts each delivered press into a retained queue, which rechecks the selected media session, sends the command and publishes refreshed state. No settings or D-Bus executable is run in the widget process. The user confirmed widget rendering and observed track/artwork updates in the first installed widget. Updated layout and volume-button interaction remain pending user acceptance testing.
 
-The app delegate owns the connection task independently of windows. Closing a window keeps synchronization alive; quitting the app stops it. No login service or KDE Connect daemon is started. Widget background taps use the app URL scheme. The progress bar does not seek; seeking remains in the mini-player.
+The app delegate owns the connection task independently of windows. Closing a window keeps synchronization alive; quitting the app stops it. No login service or KDE Connect daemon is started. Widget background taps are consumed by a no-op intent. The host has no player URL scheme or automatic window scene; only the menu-bar action presents the player. The progress bar does not seek; seeking remains in the mini-player.
 
 ## Security and reuse
 
@@ -54,10 +54,14 @@ The assignment is logged under subsystem `com.sgorman71.remote-media`, category 
 
 ## Menu-bar lifecycle (0.4.0)
 
-The signed host declares LSUIElement and runs with accessory activation policy, without a Dock tile. A SwiftUI MenuBarExtra provides Open Player and Quit Remote Media. The player uses a named single-instance SwiftUI Window so menu/background opens reuse the same window. WindowGroup previously allowed duplicate player windows. The application delegate retains the connection task independently of windows and declines termination when the last window closes. Quitting the host terminates its polling and in-memory command queue; no separate daemon/login item is installed.
+The signed host declares LSUIElement and runs with accessory activation policy, without a Dock tile. A SwiftUI MenuBarExtra provides Open Player and Quit Remote Media. The only scene is MenuBarExtra. A lazy PlayerWindowController creates one AppKit window hosting the existing SwiftUI PlayerView only when Open Player is chosen from the menu bar. It reuses that window and disables restoration. Cold host launches, reopen events, and widget intents do not create or present a player. The application delegate retains the connection task independently of windows and declines termination when the last window closes. Quitting the host terminates its polling and in-memory command queue; no separate daemon/login item is installed.
 
 ## Expired-session resume
 
 A reachable device with no configured player session produces an inactive MediaState instead of a transport failure. Optional canResume/isResuming/statusMessage/deviceID fields preserve compatibility with old snapshots. The host retains cached track metadata for the same device/player and publishes the same control status to the widget. Only Play is enabled while inactive. Fresh device isReachable/isPaired properties gate all commands, including fallback; cached MPRIS data alone is insufficient.
 
 Opted-in Symfonium Play sends one fixed KDE Connect Ping to the Android Remote Media Resume macro. Its targeted native Android Play action recreates Symfonium's session. The bridge confirms configured-player playback before success, with bounded polling and no automatic command retry. Both host UI and widget queue use one bridge; widget queue start/completion callbacks publish pending and final state without foregrounding the player. Widget snapshot expiry revokes resume availability. See [session-resume.md](session-resume.md) for setup, timeout behavior, and validation.
+
+## Passive widget surface and prompt alignment (0.5.2)
+
+The widget contains a full-surface plain AppIntent button behind the transport controls. Its IgnoreWidgetTapIntent does nothing and never requests foreground launch. Static artwork, metadata, progress and status views do not intercept hit testing. System content margins are applied inside this surface so margin taps are covered without changing the content layout. There is no widgetURL and no registered player-opening URL scheme. AudioPlaybackIntent controls retain host background execution. Both resume prompts are centered under the central Play control.

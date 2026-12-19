@@ -148,7 +148,7 @@ final class ResumeTests: XCTestCase {
         let snapshot = WidgetSnapshot(state: state, publishedAt: now)
         XCTAssertTrue(snapshot.displayState(at: now).canPlay)
         XCTAssertFalse(snapshot.displayState(at: now.addingTimeInterval(301)).canPlay)
-        XCTAssertEqual(snapshot.displayState(at: now.addingTimeInterval(301)).controlStatus, "Open app to reconnect")
+        XCTAssertEqual(snapshot.displayState(at: now.addingTimeInterval(301)).controlStatus, "Open from menu bar to reconnect")
         state.isResuming = true
         XCTAssertFalse(state.canPlay)
         XCTAssertEqual(state.controlStatus, "Resuming…")

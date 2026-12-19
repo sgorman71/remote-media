@@ -5,14 +5,7 @@ import RemoteMediaCore
 @main
 struct RemoteMediaApp: App {
     @NSApplicationDelegateAdaptor(RemoteMediaDelegate.self) private var delegate
-    @StateObject private var model = HostServices.model
     var body: some Scene {
-        Window("Remote Media", id: "player") {
-            PlayerView(model: model)
-
-        }
-        .defaultSize(width: 390, height: 530)
-        .windowResizability(.contentSize)
         MenuBarExtra("Remote Media", systemImage: "hifispeaker.fill") {
             PlayerMenu()
         }
@@ -20,11 +13,9 @@ struct RemoteMediaApp: App {
 }
 
 private struct PlayerMenu: View {
-    @Environment(\.openWindow) private var openWindow
     var body: some View {
         Button("Open Player") {
-            openWindow(id: "player")
-            NSApp.activate(ignoringOtherApps: true)
+            HostServices.playerWindow.openFromMenu()
         }
         Text("Keep running for widget controls").font(.caption)
         Divider()
@@ -33,7 +24,6 @@ private struct PlayerMenu: View {
 }
 
 struct PlayerView: View {
-    @Environment(\.openWindow) private var openWindow
     @ObservedObject var model: PlayerModel
     @State private var showSettings = false
     @State private var alwaysOnTop = false
@@ -89,23 +79,24 @@ struct PlayerView: View {
                 }.help("Next track")
                     .disabled(!model.connected || model.state?.available != true || model.state?.isResuming == true)
             }.buttonStyle(.plain)
-            HStack(alignment: .top, spacing: 6) {
-                Circle().fill(model.connected ? Color.green : Color.orange).frame(width: 6, height: 6).padding(.top, 4)
-                Text(model.status).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                if !model.connected {
-                    Button("Reconnect") { Task { await model.reconnect() } }.font(.caption)
+            if model.state?.isResuming == true ||
+                (model.state?.canResume == true && model.state?.statusMessage == nil) {
+                Text(model.status).font(.caption).foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center).frame(maxWidth: .infinity)
+            } else {
+                HStack(alignment: .top, spacing: 6) {
+                    Circle().fill(model.connected ? Color.green : Color.orange).frame(width: 6, height: 6).padding(.top, 4)
+                    Text(model.status).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    if !model.connected {
+                        Button("Reconnect") { Task { await model.reconnect() } }.font(.caption)
+                    }
                 }
             }
         }
         .padding(22).frame(width: 390)
         .background(WindowLevelReader(alwaysOnTop: alwaysOnTop))
         .sheet(isPresented: $showSettings) { connectionSettings }
-        .onOpenURL { url in
-            guard url.scheme == "remotemedia", url.host == "player" else { return }
-            openWindow(id: "player")
-            NSApp.activate(ignoringOtherApps: true)
-        }
     }
 
     private var artwork: some View {
@@ -171,6 +162,7 @@ private struct WindowLevelReader: NSViewRepresentable {
 enum HostServices {
     static let bridge = KDEConnectBridge()
     static let model = PlayerModel(bridge: bridge)
+    static let playerWindow = PlayerWindowController(model: model)
     static let widgetCommands = MediaCommandQueue(bridge: bridge, didStart: { command in
         await model.widgetCommandStarted(command)
     }) { command, error in
@@ -188,7 +180,7 @@ final class RemoteMediaDelegate: NSObject, NSApplicationDelegate {
         connectionTask = Task { await HostServices.model.run() }
     }
     // Host-routed widget intents may send a reopen event after idle time.
-    // Keep window presentation explicit (menu action or widget background URL).
+    // Only the menu action creates or presents the player window.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool { false }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
     func applicationWillTerminate(_ notification: Notification) { connectionTask?.cancel() }
