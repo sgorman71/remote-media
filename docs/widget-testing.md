@@ -55,3 +55,7 @@ The app runs from the menu-bar speaker icon, without a Dock tile. Close the play
 ## Idle-time window activation regression
 
 Minimize the player, wait several minutes, then press Next in the widget. Confirm the track changes while the player stays minimized. Repeat with the player closed and with each transport/volume button. Repeat after sleep/wake. Confirm the widget background and menu-bar **Open Player** still open the player. Automated tests verify the reopen delegate refuses default presentation and all six command intents keep foreground launch disabled; actual WidgetKit idle-time delivery remains a manual check.
+
+## Expired Symfonium session
+
+Install the [resume macro](session-resume.md) and enable the Mac connection setting. Pause and wait at least 20 seconds. Confirm both app and widget retain the track/artwork, show Press Play to resume, enable Play, and disable seek/skip/volume. Press Play in each interface in separate expired-session cycles; expect Resuming… followed by confirmed playback. Disable the macro for a failure check: expect a retryable confirmation error, not a disconnected-device state. Restore the macro afterward. For a physical no-USB test, unplug the cable and repeat while KDE Connect remains reachable over the network. Logical network-only testing does not establish that a cable was physically unplugged.

@@ -3,7 +3,19 @@ import Foundation
 public actor KDEConnectBridge: MediaBridge {
     private var resolvedBus: String?
     private let mediaInterface = "org.kde.kdeconnect.device.mprisremote"
-    public init() {}
+    public static let resumeMessage = "remote-media:play:symfonium:v1"
+    typealias Request = @Sendable (ConnectionSettings, String, String, String, [String]) throws -> String
+    private let requestOverride: Request?
+    private let sleep: @Sendable (TimeInterval) -> Void
+    public init() {
+        requestOverride = nil
+        sleep = { Thread.sleep(forTimeInterval: $0) }
+    }
+    // Transport and clock injection keep regression tests independent of a paired device.
+    init(request: @escaping Request, sleep: @escaping @Sendable (TimeInterval) -> Void = { _ in }) {
+        requestOverride = request
+        self.sleep = sleep
+    }
 
     public func discover(settings: ConnectionSettings) throws -> [RemoteDevice] {
         let bus = try resolveBus(settings)
@@ -20,6 +32,11 @@ public actor KDEConnectBridge: MediaBridge {
         do {
             let bus = try resolveBus(settings)
             let path = try mediaPath(settings)
+            let device = try getProperties(settings, bus: bus, path: devicePath(settings.deviceID),
+                                           interface: "org.kde.kdeconnect.device")
+            guard device["isReachable"] == "true", device["isPaired"] == "true" else {
+                throw BridgeError.unavailable("Device disconnected. Check KDE Connect and the R9 network connection.")
+            }
             var props = try getProperties(settings, bus: bus, path: path, interface: mediaInterface)
             if props["player"] != settings.player {
                 // Confirm the requested player exists before selecting it: an empty player
@@ -27,14 +44,19 @@ public actor KDEConnectBridge: MediaBridge {
                 let list = try request(settings, bus: bus, path: path,
                     method: "org.freedesktop.DBus.Properties.Get", extras: ["string:" + mediaInterface, "string:playerList"])
                 guard DBusParser.strings(in: list).contains(settings.player) else {
-                    throw BridgeError.unavailable("\(settings.player) has no active session. Start playback on Android.")
+                    return MediaState(inactivePlayer: settings.player, canResume: settings.sessionResumeEnabled)
                 }
                 try set(settings, bus: bus, path: path, property: "player", value: "variant:string:" + settings.player)
-                throw BridgeError.unavailable("Connecting to \(settings.player)…")
+                props = try getProperties(settings, bus: bus, path: path, interface: mediaInterface)
+                guard props["player"] == settings.player else {
+                    throw BridgeError.unavailable("Connecting to \(settings.player)…")
+                }
             }
             // Keep the configured player binding explicit, including after reconnection.
             props["player"] = settings.player
-            return try MediaState(properties: props)
+            var state = try MediaState(properties: props)
+            state.deviceID = settings.deviceID
+            return state
         } catch {
             resolvedBus = nil
             throw error
@@ -44,6 +66,17 @@ public actor KDEConnectBridge: MediaBridge {
     public func send(_ command: MediaCommand, settings: ConnectionSettings) throws {
         let state = try read(settings: settings)
         let bus = try resolveBus(settings)
+        if !state.available {
+            guard command == .play, state.canResume == true else {
+                throw BridgeError.unavailable("No active media session. Press Play to resume first.")
+            }
+            // One request, through the already paired KDE Connect network link.
+            // MacroDroid receives this exact message and sends native Play to Symfonium.
+            _ = try request(settings, bus: bus, path: devicePath(settings.deviceID) + "/ping",
+                method: "org.kde.kdeconnect.device.ping.sendPing", extras: ["string:" + Self.resumeMessage])
+            try waitForPlayback(settings)
+            return
+        }
         if command == .volumeDown || command == .volumeUp {
             guard let current = state.volume else { throw BridgeError.unavailable("Remote volume is unavailable.") }
             let target = VolumeStep.target(current: current, command: command)
@@ -52,13 +85,23 @@ public actor KDEConnectBridge: MediaBridge {
             // Wait for acknowledgement on this actor's background executor so rapid
             // widget presses use the previous press's confirmed value.
             for _ in 0..<20 {
-                Thread.sleep(forTimeInterval: 0.05)
+                sleep(0.05)
                 if try read(settings: settings).volume == target { return }
             }
             throw BridgeError.unavailable("Volume acknowledgement timed out. Check the R9 before retrying.")
         }
         _ = try request(settings, bus: bus, path: mediaPath(settings),
             method: mediaInterface + ".sendAction", extras: ["string:" + command.rawValue])
+        if command == .play { try waitForPlayback(settings) }
+    }
+
+    private func waitForPlayback(_ settings: ConnectionSettings) throws {
+        for _ in 0..<50 {
+            sleep(0.1)
+            let fresh = try read(settings: settings)
+            if fresh.available && fresh.isPlaying { return }
+        }
+        throw BridgeError.unavailable("Resume was not confirmed. Check the Remote Media Resume macro on the R9, then press Play to retry.")
     }
 
     public func seek(to seconds: Double, settings: ConnectionSettings) throws {
@@ -107,6 +150,7 @@ public actor KDEConnectBridge: MediaBridge {
             extras: ["string:" + mediaInterface, "string:" + property, value])
     }
     private func request(_ settings: ConnectionSettings, bus: String, path: String, method: String, extras: [String] = []) throws -> String {
+        if let requestOverride { return try requestOverride(settings, bus, path, method, extras) }
         guard FileManager.default.isExecutableFile(atPath: settings.dbusExecutable) else {
             throw BridgeError.unavailable("dbus-send not found. Configure its executable path in Connection settings.")
         }

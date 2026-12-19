@@ -68,7 +68,7 @@ struct PlayerView: View {
                             Task { await model.seek(position); dragPosition = nil }
                         }
                     })
-                    .disabled(!model.connected || model.state?.canSeek != true)
+                    .disabled(!model.connected || model.state?.available != true || model.state?.canSeek != true || model.state?.isResuming == true)
                     HStack {
                         Text(time(elapsed)); Spacer(); Text(time(duration))
                     }.font(.caption.monospacedDigit()).foregroundStyle(.secondary)
@@ -78,14 +78,17 @@ struct PlayerView: View {
                 Button { Task { await model.send(.previous) } } label: {
                     Image(systemName: "backward.end.fill").font(.title2)
                 }.help("Previous track")
+                    .disabled(!model.connected || model.state?.available != true || model.state?.isResuming == true)
                 Button { Task { await model.send(model.state?.isPlaying == true ? .pause : .play) } } label: {
                     Image(systemName: model.state?.isPlaying == true ? "pause.circle.fill" : "play.circle.fill")
                         .font(.system(size: 48))
                 }.help("Play or pause")
+                    .disabled(!model.connected || model.state?.canPlay != true)
                 Button { Task { await model.send(.next) } } label: {
                     Image(systemName: "forward.end.fill").font(.title2)
                 }.help("Next track")
-            }.buttonStyle(.plain).disabled(!model.connected)
+                    .disabled(!model.connected || model.state?.available != true || model.state?.isResuming == true)
+            }.buttonStyle(.plain)
             HStack(alignment: .top, spacing: 6) {
                 Circle().fill(model.connected ? Color.green : Color.orange).frame(width: 6, height: 6).padding(.top, 4)
                 Text(model.status).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -132,6 +135,11 @@ struct PlayerView: View {
             TextField("Player name", text: $model.settings.player)
             TextField("dbus-send path", text: $model.settings.dbusExecutable)
             TextField("D-Bus address (optional)", text: $model.settings.busAddress)
+            Toggle("Resume expired Symfonium sessions", isOn: Binding(
+                get: { model.settings.resumeWithMacroDroid == true },
+                set: { model.settings.resumeWithMacroDroid = $0 }))
+            Text("Requires the Remote Media Resume macro on Android. Play uses the paired KDE Connect network connection; USB is not required.")
+                .font(.caption).foregroundStyle(.secondary)
             Text("Use the player name exposed by KDE Connect. Leave the address blank for automatic discovery. KDE Connect must already be paired and running.")
                 .font(.caption).foregroundStyle(.secondary)
             HStack {
@@ -161,8 +169,11 @@ private struct WindowLevelReader: NSViewRepresentable {
 
 @MainActor
 enum HostServices {
-    static let model = PlayerModel()
-    static let widgetCommands = MediaCommandQueue(bridge: KDEConnectBridge()) { command, error in
+    static let bridge = KDEConnectBridge()
+    static let model = PlayerModel(bridge: bridge)
+    static let widgetCommands = MediaCommandQueue(bridge: bridge, didStart: { command in
+        await model.widgetCommandStarted(command)
+    }) { command, error in
         await model.widgetCommandFinished(command, error: error)
     }
 }

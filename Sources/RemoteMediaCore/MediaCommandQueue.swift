@@ -16,6 +16,7 @@ public actor MediaCommandQueue {
     }
     private let bridge: any MediaBridge
     private let didFinish: @Sendable (MediaCommand, String?) async -> Void
+    private let didStart: @Sendable (MediaCommand) async -> Void
     private let logger = Logger(subsystem: "com.sgorman71.remote-media", category: "WidgetCommands")
     private var pending: [Item] = []
     private var draining = false
@@ -23,8 +24,10 @@ public actor MediaCommandQueue {
     private var idleWaiters: [CheckedContinuation<Void, Never>] = []
 
     public init(bridge: any MediaBridge,
+                didStart: @escaping @Sendable (MediaCommand) async -> Void = { _ in },
                 didFinish: @escaping @Sendable (MediaCommand, String?) async -> Void = { _, _ in }) {
         self.bridge = bridge
+        self.didStart = didStart
         self.didFinish = didFinish
     }
     @discardableResult
@@ -47,6 +50,7 @@ public actor MediaCommandQueue {
     private func drain() async {
         while !pending.isEmpty {
             let item = pending.removeFirst()
+            await didStart(item.command)
             do {
                 try await bridge.send(item.command, settings: item.settings)
                 totals.completed += 1

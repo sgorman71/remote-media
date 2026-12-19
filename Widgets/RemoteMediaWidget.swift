@@ -46,8 +46,8 @@ struct MediaWidgetView: View {
                     Spacer(minLength: 0)
                     progress
                     controls
-                    if !available {
-                        Text("Open app to reconnect").font(.caption2).foregroundStyle(.white.opacity(0.7))
+                    if !available || state?.isResuming == true || state?.statusMessage != nil {
+                        Text(state?.controlStatus ?? "Open app to reconnect").font(.caption2).foregroundStyle(.white.opacity(0.7))
                     }
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -67,31 +67,35 @@ struct MediaWidgetView: View {
             Button(intent: VolumeDownRemoteMediaIntent()) {
                 Image(systemName: "speaker.minus.fill").font(.system(size: 13))
                     .frame(maxWidth: .infinity, minHeight: 30)
-            }.accessibilityLabel("Volume down one step").disabled(state?.volume == nil || state?.volume == 0)
+            }.accessibilityLabel("Volume down one step").disabled(!available || state?.isResuming == true || state?.volume == nil || state?.volume == 0)
             Button(intent: PreviousRemoteMediaIntent()) {
                 Image(systemName: "backward.end.fill").font(.system(size: 15))
                     .frame(maxWidth: .infinity, minHeight: 30)
             }.accessibilityLabel("Previous track")
+                .disabled(!available || state?.isResuming == true)
             if state?.isPlaying == true && available {
                 Button(intent: PauseRemoteMediaIntent()) {
                     Image(systemName: "pause.fill").font(.system(size: 16, weight: .semibold))
                         .frame(width: 32, height: 32).background(.white.opacity(0.17), in: Circle())
                 }.accessibilityLabel("Pause")
+                    .disabled(state?.isResuming == true)
             } else {
                 Button(intent: PlayRemoteMediaIntent()) {
                     Image(systemName: "play.fill").font(.system(size: 16, weight: .semibold))
                         .frame(width: 32, height: 32).background(.white.opacity(0.17), in: Circle())
                 }.accessibilityLabel("Play")
+                    .disabled(state?.canPlay != true)
             }
             Button(intent: NextRemoteMediaIntent()) {
                 Image(systemName: "forward.end.fill").font(.system(size: 15))
                     .frame(maxWidth: .infinity, minHeight: 30)
             }.accessibilityLabel("Next track")
+                .disabled(!available || state?.isResuming == true)
             Button(intent: VolumeUpRemoteMediaIntent()) {
                 Image(systemName: "speaker.plus.fill").font(.system(size: 13))
                     .frame(maxWidth: .infinity, minHeight: 30)
-            }.accessibilityLabel("Volume up one step").disabled(state?.volume == nil || state?.volume == 100)
-        }.buttonStyle(.plain).disabled(!available)
+            }.accessibilityLabel("Volume up one step").disabled(!available || state?.isResuming == true || state?.volume == nil || state?.volume == 100)
+        }.buttonStyle(.plain)
     }
     @ViewBuilder private var artwork: some View {
         if let file = entry.snapshot?.artworkFile, let url = SharedStore().artworkURL(named: file),

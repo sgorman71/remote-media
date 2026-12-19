@@ -17,6 +17,8 @@ final class PlayerModel: ObservableObject {
     private var artworkKey = ""
     private var generation = 0
     private var commandInFlight = false
+    private var resumeError: String?
+    private var stateConfiguration: ConnectionSettings?
     private var widgetReloadPolicy = WidgetReloadPolicy()
     private var artworkRefreshTask: Task<Void, Never>?
 
@@ -36,6 +38,7 @@ final class PlayerModel: ObservableObject {
     }
 
     func reconnect() async {
+        if stateConfiguration != settings { resumeError = nil }
         generation += 1
         let token = generation
         let configuration = settings
@@ -58,23 +61,41 @@ final class PlayerModel: ObservableObject {
         let token = generation
         let configuration = settings
         do {
-            let fresh = try await bridge.read(settings: configuration)
-            guard token == generation, configuration == settings else { return }
+            var fresh = try await bridge.read(settings: configuration)
+            guard token == generation, configuration == settings, !commandInFlight else { return }
+            if !fresh.available {
+                let saved = store.snapshot()
+                let previous = stateConfiguration == configuration ? state :
+                    (saved?.deviceID == configuration.deviceID ? saved : nil)
+                fresh = MediaState(inactivePlayer: configuration.player, previous: previous,
+                                   canResume: fresh.canResume == true)
+            }
+            fresh.deviceID = configuration.deviceID
+            if fresh.isPlaying { resumeError = nil }
+            if let resumeError { fresh.statusMessage = resumeError }
             state = fresh
+            stateConfiguration = configuration
             connected = true
-            status = fresh.isPlaying ? "Playing on Android" : "Paused on Android"
+            status = fresh.controlStatus
             updateArtwork(fresh.artworkURL)
             try store.save(state: fresh)
             publishWidget(fresh)
         } catch {
-            guard token == generation, configuration == settings else { return }
+            guard token == generation, configuration == settings, !commandInFlight else { return }
             fail(error)
         }
     }
 
     func widgetCommandFinished(_ command: MediaCommand, error: String?) async {
+        commandInFlight = false
         if let error {
-            fail(BridgeError.unavailable("Widget command failed: " + error))
+            guard command == .play else {
+                fail(BridgeError.unavailable("Widget command failed: " + error))
+                return
+            }
+            resumeError = error
+            await refresh()
+            if !connected { fail(BridgeError.unavailable(error)) }
             return
         }
         await refresh()
@@ -90,19 +111,42 @@ final class PlayerModel: ObservableObject {
         }
     }
 
+    func widgetCommandStarted(_ command: MediaCommand) {
+        commandInFlight = true
+        if command == .play { beginResume() }
+    }
+
+    private func beginResume() {
+        resumeError = nil
+        status = "Resuming…"
+        if var pending = state ?? store.snapshot() {
+            pending.isResuming = true
+            pending.statusMessage = nil
+            state = pending
+            publishWidget(pending)
+        }
+    }
+
     func send(_ command: MediaCommand) async {
-        await perform { bridge, settings in try await bridge.send(command, settings: settings) }
+        guard command == .play ? state?.canPlay == true : state?.available == true else { return }
+        await perform(resuming: command == .play) { bridge, settings in try await bridge.send(command, settings: settings) }
     }
     func seek(_ seconds: Double) async {
         await perform { bridge, settings in try await bridge.seek(to: seconds, settings: settings) }
     }
-    private func perform(_ operation: (any MediaBridge, ConnectionSettings) async throws -> Void) async {
+    private func perform(resuming: Bool = false, _ operation: (any MediaBridge, ConnectionSettings) async throws -> Void) async {
         guard connected, !commandInFlight else { return }
         commandInFlight = true
         let token = generation
         let configuration = settings
+        if resuming { beginResume() }
         do { try await operation(bridge, configuration) }
-        catch { if token == generation { fail(error) } }
+        catch {
+            if token == generation {
+                if resuming { resumeError = error.localizedDescription }
+                else { fail(error) }
+            }
+        }
         commandInFlight = false
         await refresh()
     }
@@ -113,6 +157,9 @@ final class PlayerModel: ObservableObject {
             stale.position = stale.elapsed(at: Date())
             stale.sampledAt = Date()
             stale.available = false
+            stale.canResume = false
+            stale.isResuming = false
+            stale.statusMessage = status
             state = stale
             try? store.save(state: stale)
             publishWidget(stale)

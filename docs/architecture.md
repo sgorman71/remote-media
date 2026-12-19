@@ -55,3 +55,9 @@ The assignment is logged under subsystem `com.sgorman71.remote-media`, category 
 ## Menu-bar lifecycle (0.4.0)
 
 The signed host declares LSUIElement and runs with accessory activation policy, without a Dock tile. A SwiftUI MenuBarExtra provides Open Player and Quit Remote Media. The player uses a named WindowGroup so the menu can reopen it. The application delegate retains the connection task independently of windows and declines termination when the last window closes. Quitting the host terminates its polling and in-memory command queue; no separate daemon/login item is installed.
+
+## Expired-session resume
+
+A reachable device with no configured player session produces an inactive MediaState instead of a transport failure. Optional canResume/isResuming/statusMessage/deviceID fields preserve compatibility with old snapshots. The host retains cached track metadata for the same device/player and publishes the same control status to the widget. Only Play is enabled while inactive. Fresh device isReachable/isPaired properties gate all commands, including fallback; cached MPRIS data alone is insufficient.
+
+Opted-in Symfonium Play sends one fixed KDE Connect Ping to the Android Remote Media Resume macro. Its targeted native Android Play action recreates Symfonium's session. The bridge confirms configured-player playback before success, with bounded polling and no automatic command retry. Both host UI and widget queue use one bridge; widget queue start/completion callbacks publish pending and final state without foregrounding the player. Widget snapshot expiry revokes resume availability. See [session-resume.md](session-resume.md) for setup, timeout behavior, and validation.

@@ -96,7 +96,7 @@ For regular use, install the **complete app bundle** in `/Applications` and laun
 
 **Keep both Remote Media and the paired KDE Connect instance running.** Remote Media stays in the menu bar when its player window closes. Quitting it stops updates and commands. It does not install a login item or auto-start service.
 
-The widget's center control plays/pauses; adjacent controls select previous/next; outer speaker controls change volume. The widget progress bar is read-only—seek in the mini-player. Widget commands keep the player minimized or closed, including when macOS reopens the running host after idle time. Tapping the widget background or choosing **Open Player** explicitly opens the player.
+The widget's center control plays/pauses; adjacent controls select previous/next; outer speaker controls change volume. The widget progress bar is read-only—seek in the mini-player. For expired Symfonium sessions, enable the optional [resume bridge](docs/session-resume.md); both interfaces show **Press Play to resume**, then **Resuming…** until playback is confirmed. Widget commands keep the player minimized or closed, including when macOS reopens the running host after idle time. Tapping the widget background or choosing **Open Player** explicitly opens the player.
 
 ## Architecture and local data
 
@@ -114,7 +114,7 @@ Settings, snapshots and content-addressed artwork live in the configured App Gro
 
 - WidgetKit controls rendering/reload timing. Track details and artwork can arrive later than in the app; instant synchronization is not guaranteed. Snapshots expire after five minutes without host publication.
 - KDE Connect can report stale volume after native R9 knob/button changes. Widget volume steps use that reported level, so alternating native and widget controls can produce a jump to a cached value. This remains unresolved.
-- Symfonium may remove a paused media session. Restart playback on Android to restore unavailable controls.
+- Symfonium may remove its media session after pausing. With the optional [MacroDroid resume bridge](docs/session-resume.md), the app and widget retain the last track and show **Press Play to resume**. Resume uses the paired KDE Connect network connection and requires no USB cable. Without that setup, start playback on Android.
 - The host polls once per second and relies partly on KDE Connect's progress extrapolation. Long-running drift, refresh budgets, sleep/wake, reboot and network-loss recovery are not comprehensively validated.
 - The queue preserves presses after host acceptance. It cannot recover clicks WidgetKit never delivers, and pending in-memory commands are discarded on app exit.
 - Only the current Apple Silicon Mac / R9 / Symfonium combination has been tested. Other players may publish incomplete metadata or different control capabilities.

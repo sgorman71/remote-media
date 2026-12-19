@@ -1,0 +1,76 @@
+{
+  "aiGenerated": 0,
+  "breakpoints": [],
+  "descriptionCollapsed": false,
+  "disabledTimestamp": 0,
+  "exportedActionBlocks": [],
+  "exportedSharedScenes": [],
+  "forceEvenIfNotEnabledTimestamp": 0,
+  "isActionBlock": false,
+  "isExtra": false,
+  "isFavourite": false,
+  "isPinned": false,
+  "lastEditedTimestamp": 0,
+  "localVariableSeparators": [],
+  "localVariables": [],
+  "localVarsAlphabetical": true,
+  "loggingLevel": 0,
+  "m_GUID": -5646972442172505297,
+  "m_actionList": [
+    {
+      "controlMediaSession": false,
+      "m_applicationName": "Symfonium",
+      "m_option": "Play",
+      "m_packageName": "app.symfonik.music.player",
+      "m_sendMediaPlayerCommands": false,
+      "m_simulateMediaButton": true,
+      "optionInt": 3,
+      "constraintsCollapsed": false,
+      "disableLogging": false,
+      "m_SIGUID": -5576887354970929132,
+      "m_classType": "ControlMediaAction",
+      "m_constraintList": [],
+      "m_isDisabled": false,
+      "m_isOrCondition": false
+    }
+  ],
+  "m_category": "Uncategorized",
+  "m_completed": true,
+  "m_constraintList": [],
+  "m_description": "Resume Symfonium with native Android Play when an exact KDE Connect request arrives. No USB or network listener required.",
+  "m_enabled": true,
+  "m_excludeLog": false,
+  "m_headingColor": 0,
+  "m_isOrCondition": false,
+  "m_name": "Remote Media Resume",
+  "m_triggerList": [
+    {
+      "enableRegex": false,
+      "ignoreCase": false,
+      "m_applicationNameList": [
+        "KDE Connect"
+      ],
+      "m_exactMatch": true,
+      "m_excludeApps": false,
+      "m_excludes": false,
+      "m_ignoreOngoing": false,
+      "m_option": 0,
+      "m_packageNameList": [
+        "org.kde.kdeconnect_tp"
+      ],
+      "m_soundOption": 0,
+      "m_supressMultiples": false,
+      "m_textContent": "remote-media:play:symfonium:v1",
+      "matchOptionMessage": 0,
+      "matchOptionTitle": 0,
+      "separateTitleAndMessage": false,
+      "constraintsCollapsed": false,
+      "disableLogging": false,
+      "m_SIGUID": -6905613612704245026,
+      "m_classType": "NotificationTrigger",
+      "m_constraintList": [],
+      "m_isDisabled": false,
+      "m_isOrCondition": false
+    }
+  ]
+}

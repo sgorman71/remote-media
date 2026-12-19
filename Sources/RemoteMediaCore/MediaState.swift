@@ -13,6 +13,37 @@ public struct MediaState: Codable, Equatable, Sendable {
     public var sampledAt: Date
     public var available: Bool
     public var volume: Int?
+    // Optional fields keep existing app/widget JSON snapshots readable.
+    public var canResume: Bool?
+    public var isResuming: Bool?
+    public var statusMessage: String?
+    public var deviceID: String?
+
+    public var canPlay: Bool { (available || canResume == true) && isResuming != true }
+    public var controlStatus: String {
+        if isResuming == true { return "Resuming…" }
+        if let statusMessage { return statusMessage }
+        if available { return isPlaying ? "Playing on Android" : "Paused on Android" }
+        return canResume == true ? "Press Play to resume" : "Device disconnected"
+    }
+
+    public init(inactivePlayer: String, previous: MediaState? = nil, canResume: Bool, now: Date = Date()) {
+        let old = previous?.player == inactivePlayer ? previous : nil
+        player = inactivePlayer
+        title = old?.title ?? ""
+        artist = old?.artist ?? ""
+        album = old?.album ?? ""
+        artworkURL = old?.artworkURL ?? ""
+        position = old?.elapsed(at: now) ?? 0
+        duration = old?.duration ?? 0
+        isPlaying = false
+        canSeek = false
+        sampledAt = now
+        available = false
+        volume = nil
+        self.canResume = canResume
+        if !canResume { statusMessage = "No active \(inactivePlayer) session. Start playback on Android." }
+    }
 
     public init(properties: [String: String], now: Date = Date()) throws {
         guard let player = properties["player"], !player.isEmpty,
@@ -48,6 +79,8 @@ public struct ConnectionSettings: Codable, Equatable, Sendable {
     public var player = "Symfonium"
     public var dbusExecutable = "/opt/homebrew/bin/dbus-send"
     public var busAddress = ""
+    public var resumeWithMacroDroid: Bool?
+    public var sessionResumeEnabled: Bool { resumeWithMacroDroid == true && player == "Symfonium" }
     public init() {}
 }
 

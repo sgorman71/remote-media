@@ -19,6 +19,9 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
             result.position = state.elapsed(at: expiresAt)
             result.sampledAt = expiresAt
             result.available = false
+            result.canResume = false
+            result.isResuming = false
+            result.statusMessage = "Open app to reconnect"
         }
         return result
     }
@@ -29,6 +32,8 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
             || artworkFile != old.artworkFile || state.duration != old.state.duration
             || state.volume != old.state.volume
             || state.isPlaying != old.state.isPlaying || state.available != old.state.available
+            || state.canResume != old.state.canResume || state.isResuming != old.state.isResuming
+            || state.statusMessage != old.state.statusMessage
             || abs(state.elapsed(at: date) - old.state.elapsed(at: date)) > 3
             || date.timeIntervalSince(old.publishedAt) >= 120
     }
