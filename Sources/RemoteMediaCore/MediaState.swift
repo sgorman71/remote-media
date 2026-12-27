@@ -90,8 +90,6 @@ public struct ConnectionSettings: Codable, Equatable, Sendable {
     public var dbusExecutable = "/opt/homebrew/bin/dbus-send"
     public var busAddress = ""
     public var resumeWithMacroDroid: Bool?
-    public var macroVolumeDeviceID: String?
-    public var usesMacroVolume: Bool { !deviceID.isEmpty && macroVolumeDeviceID == deviceID }
     public var sessionResumeEnabled: Bool { resumeWithMacroDroid == true && player == "Symfonium" }
     public init() {}
 }
@@ -121,21 +119,6 @@ public protocol MediaBridge: Sendable {
 }
 
 public enum VolumeStep {
-    // KDE Connect Android rounds writes to a hardware index, then truncates
-    // reads to a percentage. Only send the first request that moves the display.
-    static func plan(current: Int, command: MediaCommand, deviceName: String?) -> (request: Int, expected: Int)? {
-        let next = target(current: current, command: command)
-        guard next != current else { return nil }
-        guard deviceName == "FiiO R9" else { return (next, next) }
-        let direction = next - current
-        for request in [next, next + direction] where (0...100).contains(request) {
-            let index = (request * 120 + 50) / 100
-            let reported = index * 100 / 120
-            if (reported - current) * direction > 0 { return (request, reported) }
-        }
-        return nil
-    }
-
     public static func target(current: Int, command: MediaCommand) -> Int {
         let delta = command == .volumeUp ? 1 : command == .volumeDown ? -1 : 0
         return min(100, max(0, current + delta))

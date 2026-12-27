@@ -91,7 +91,6 @@ final class WidgetTests: XCTestCase {
         var config = ConnectionSettings()
         config.deviceID = "test"
         config.busAddress = "mock"
-        config.macroVolumeDeviceID = config.deviceID
         let state = try await bridge.read(settings: config)
         XCTAssertTrue(state.canAdjustVolume(.volumeDown))
         for direction in [MediaCommand.volumeDown, .volumeDown, .volumeUp] {
@@ -99,29 +98,33 @@ final class WidgetTests: XCTestCase {
         }
         XCTAssertEqual(stub.pings, ["down", "down", "up"].map { "string:remote-media:volume:\($0):v1" })
         XCTAssertTrue(stub.writes.isEmpty)
+        stub.name = "Other"
         config.deviceID = "other"
         let other = try await bridge.read(settings: config)
         XCTAssertFalse(other.canAdjustVolume(.volumeDown))
         XCTAssertTrue(other.canAdjustVolume(.volumeUp))
     }
 
-    func testR9VolumeAcknowledgesRoundedReplyWithoutRetry() async throws {
+    func testR9PingFailureNeverWritesPercentage() async throws {
         let stub = VolumeStub()
-        let bridge = KDEConnectBridge(request: { try stub.request($0, $1, $2, $3, $4) }, sleep: { _ in })
+        stub.respond = false
+        let bridge = KDEConnectBridge(request: { try stub.request($0, $1, $2, $3, $4) })
         var config = ConnectionSettings()
         config.deviceID = "test"
         config.busAddress = "mock"
-        try await bridge.send(.volumeUp, settings: config)
-        XCTAssertEqual(stub.writes, [7])
-        XCTAssertEqual(stub.reported, 6)
-        try await bridge.send(.volumeDown, settings: config)
-        XCTAssertEqual(stub.writes, [7, 5])
-        XCTAssertEqual(stub.reported, 5)
+        do {
+            try await bridge.send(.volumeUp, settings: config)
+            XCTFail("Expected ping failure")
+        } catch {
+            XCTAssertEqual(stub.pings.count, 1)
+            XCTAssertTrue(stub.writes.isEmpty)
+        }
     }
 
     func testUnchangedReplyStillTimesOutWithoutResending() async throws {
         let stub = VolumeStub()
         stub.respond = false
+        stub.name = "Other"
         let bridge = KDEConnectBridge(request: { try stub.request($0, $1, $2, $3, $4) }, sleep: { _ in })
         var config = ConnectionSettings()
         config.deviceID = "test"
@@ -132,16 +135,7 @@ final class WidgetTests: XCTestCase {
         } catch {
             XCTAssertTrue(error.localizedDescription.contains("acknowledgement timed out"))
         }
-        XCTAssertEqual(stub.writes, [7])
-    }
-
-    func testVolumePlanIsDeviceSpecific() {
-        let other = VolumeStep.plan(current: 5, command: .volumeUp, deviceName: "Another device")
-        XCTAssertEqual(other?.request, 6)
-        XCTAssertEqual(other?.expected, 6)
-        let down = VolumeStep.plan(current: 5, command: .volumeDown, deviceName: "FiiO R9")
-        XCTAssertEqual(down?.request, 4)
-        XCTAssertEqual(down?.expected, 4)
+        XCTAssertEqual(stub.writes, [6])
     }
 
     func testSingleVolumeStepsAndBounds() throws {
@@ -174,22 +168,21 @@ final class WidgetTests: XCTestCase {
         }
         config.deviceID = try XCTUnwrap(devices.first?.id)
         let before = try await bridge.read(settings: config)
-        let volume = try XCTUnwrap(before.volume)
-        guard let down = VolumeStep.plan(current: volume, command: .volumeDown, deviceName: before.deviceName),
-              VolumeStep.plan(current: down.expected, command: .volumeUp, deviceName: before.deviceName)?.expected == volume else {
-            throw XCTSkip("Cannot restore the reported starting volume.")
-        }
+        guard before.available, before.nativeVolume == true else { throw XCTSkip("Requires active R9 playback.") }
+        let volume = try hardwareVolume()
+        guard volume > 0 else { throw XCTSkip("Already at minimum") }
         try await bridge.send(.volumeDown, settings: config)
-        let changed = try await bridge.read(settings: config)
-        guard changed.volume == down.expected else { return XCTFail("Unexpected level, stopping") }
+        try await Task.sleep(nanoseconds: 500_000_000)
+        guard try hardwareVolume() == volume - 1 else { return XCTFail("Unexpected level, stopping") }
         try await bridge.send(.volumeUp, settings: config)
-        let restored = try await bridge.read(settings: config)
-        XCTAssertEqual(restored.volume, volume)
+        try await Task.sleep(nanoseconds: 500_000_000)
+        XCTAssertEqual(try hardwareVolume(), volume)
     }
 }
 
 // Each stub is used serially by one bridge, with reads after awaited sends.
 private final class VolumeStub: @unchecked Sendable {
+    var name = "FiiO R9"
     var pings: [String] = []
     var writes: [Int] = []
     var reported = 5
@@ -200,6 +193,7 @@ private final class VolumeStub: @unchecked Sendable {
         if method == "org.kde.kdeconnect.device.ping.sendPing" {
             XCTAssertEqual(path, "/modules/kdeconnect/devices/test/ping")
             pings.append(contentsOf: extras)
+            if !respond { throw BridgeError.unavailable("Ping failed") }
             return ""
         }
         if method.hasSuffix(".Set") {
@@ -214,7 +208,7 @@ private final class VolumeStub: @unchecked Sendable {
         }
         if extras == ["string:org.kde.kdeconnect.device"] {
             return """
-            dict entry( string "name" variant string "FiiO R9" )
+            dict entry( string "name" variant string "\(name)" )
             dict entry( string "isReachable" variant boolean true )
             dict entry( string "isPaired" variant boolean true )
             """
@@ -227,4 +221,22 @@ private final class VolumeStub: @unchecked Sendable {
         dict entry( string "volume" variant int32 \(reported) )
         """
     }
+}
+
+// Test-only observation. The widget never uses ADB.
+func hardwareVolume() throws -> Int {
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
+    process.arguments = ["adb", "shell", "cmd", "media_session", "volume", "--stream", "3", "--get"]
+    let pipe = Pipe()
+    process.standardOutput = pipe
+    try process.run()
+    let output = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+    process.waitUntilExit()
+    guard process.terminationStatus == 0, output.contains("[0..120]"),
+          let line = output.components(separatedBy: "volume is ").dropFirst().first,
+          let value = Int(line.prefix(while: { $0.isNumber })) else {
+        throw BridgeError.unavailable("Connect only the test R9 via ADB.")
+    }
+    return value
 }

@@ -57,7 +57,7 @@ public actor KDEConnectBridge: MediaBridge {
             var state = try MediaState(properties: props)
             state.deviceID = settings.deviceID
             state.deviceName = device["name"]
-            state.nativeVolume = settings.usesMacroVolume
+            state.nativeVolume = state.deviceName?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "fiio r9"
             return state
         } catch {
             resolvedBus = nil
@@ -80,7 +80,10 @@ public actor KDEConnectBridge: MediaBridge {
             return
         }
         if command == .volumeDown || command == .volumeUp {
-            if settings.usesMacroVolume {
+            guard let name = state.deviceName, !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                throw BridgeError.unavailable("Cannot identify the volume device.")
+            }
+            if state.nativeVolume == true {
                 let direction = command == .volumeUp ? "up" : "down"
                 _ = try request(settings, bus: bus, path: devicePath(settings.deviceID) + "/ping",
                     method: "org.kde.kdeconnect.device.ping.sendPing",
@@ -90,14 +93,14 @@ public actor KDEConnectBridge: MediaBridge {
                 return
             }
             guard let current = state.volume else { throw BridgeError.unavailable("Remote volume is unavailable.") }
-            guard let step = VolumeStep.plan(current: current, command: command,
-                                             deviceName: state.deviceName) else { return }
-            try set(settings, bus: bus, path: mediaPath(settings), property: "volume", value: "variant:int32:\(step.request)")
+            let target = VolumeStep.target(current: current, command: command)
+            guard current != target else { return }
+            try set(settings, bus: bus, path: mediaPath(settings), property: "volume", value: "variant:int32:\(target)")
             // Wait for acknowledgement on this actor's background executor so rapid
             // widget presses use the previous press's confirmed value.
             for _ in 0..<20 {
                 sleep(0.05)
-                if try read(settings: settings).volume == step.expected { return }
+                if try read(settings: settings).volume == target { return }
             }
             throw BridgeError.unavailable("Volume acknowledgement timed out. Check the R9 before retrying.")
         }

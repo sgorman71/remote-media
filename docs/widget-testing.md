@@ -28,13 +28,13 @@ The user supplied a screenshot confirming the first widget's artwork, details an
 
 For MacroDroid volume, follow the README setup and verify one R9 hardware level per isolated click and two per double click with active playback and safe output levels. Verify both directions and restore the starting level. Queue completion means dispatch only. Check the R9 directly because its percentage can remain unchanged after a step.
 
-The opt-in volume tests below construct default settings and exercise the legacy percentage path only. The first core integration test is:
+The opt-in tests require the same sole R9 on ADB and KDE Connect. ADB measures hardware levels only. Leave other controls idle. The first core integration test is:
 
 ```sh
 REMOTE_MEDIA_LIVE_VOLUME=1 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test --filter WidgetTests/testLiveR9VolumeWhenRequested
 ```
 
-It uses the sole paired reachable device, lowers volume one step (raises if already at zero), and restores the starting value. Use only with the intended R9 connected. If it fails, inspect the R9 volume before retrying.
+It uses the sole paired reachable device, lowers volume one step (skips at zero), and restores the starting value. Use only with the intended R9 connected. If it fails, inspect the R9 volume before retrying.
 
 ## Rapid-press acceptance (0.3.1)
 
@@ -44,7 +44,7 @@ With the host open, rapidly click volume up twice, then down twice. Confirm exac
 REMOTE_MEDIA_LIVE_VOLUME=1 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test --filter CommandQueueTests/testLiveR9TwoPressBurstWhenRequested
 ```
 
-The hardware test queues two down presses immediately (up if near zero), verifies a two-step result, then queues the inverse pair to restore the starting value. It does not synthesize widget clicks.
+The hardware test queues two down presses immediately (skips below two), verifies a two-step result, then queues the inverse pair to restore the starting value. It does not synthesize widget clicks.
 
 ## Background comparison (0.3.2)
 

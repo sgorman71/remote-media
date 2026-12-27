@@ -70,30 +70,27 @@ final class CommandQueueTests: XCTestCase {
         guard devices.count == 1, devices.first?.name == "FiiO R9" else { throw XCTSkip("Requires one paired, reachable FiiO R9.") }
         config.deviceID = try XCTUnwrap(devices.first?.id)
         let before = try await bridge.read(settings: config)
-        let volume = try XCTUnwrap(before.volume)
-        func step(_ level: Int, _ command: MediaCommand) -> Int? {
-            VolumeStep.plan(current: level, command: command, deviceName: before.deviceName)?.expected
-        }
-        guard let one = step(volume, .volumeDown), let two = step(one, .volumeDown),
-              step(two, .volumeUp) == one, step(one, .volumeUp) == volume else {
-            throw XCTSkip("Cannot restore the reported starting volume.")
-        }
+        guard before.available, before.nativeVolume == true else { throw XCTSkip("Requires active R9 playback.") }
+        let volume = try hardwareVolume()
+        guard volume >= 2 else { throw XCTSkip("Too close to minimum") }
         let queue = MediaCommandQueue(bridge: bridge)
         await queue.enqueue(.volumeDown, settings: config)
         await queue.enqueue(.volumeDown, settings: config)
         await queue.waitUntilIdle()
-        let changed = try await bridge.read(settings: config)
+        try await Task.sleep(nanoseconds: 500_000_000)
+        let changed = try hardwareVolume()
         let burst = await queue.statistics()
-        guard changed.volume == two, burst.failed == 0 else { return XCTFail("Unexpected burst result, stopping") }
+        guard changed == volume - 2, burst.failed == 0 else { return XCTFail("Unexpected burst result, stopping") }
         await queue.enqueue(.volumeUp, settings: config)
         await queue.enqueue(.volumeUp, settings: config)
         await queue.waitUntilIdle()
-        let restored = try await bridge.read(settings: config)
+        try await Task.sleep(nanoseconds: 500_000_000)
+        let restored = try hardwareVolume()
         let totals = await queue.statistics()
         XCTAssertEqual(burst.received, 2)
         XCTAssertEqual(burst.completed, 2)
         XCTAssertEqual(burst.failed, 0)
-        XCTAssertEqual(restored.volume, volume)
+        XCTAssertEqual(restored, volume)
         XCTAssertEqual(totals.completed, 4)
         XCTAssertEqual(totals.failed, 0)
     }
