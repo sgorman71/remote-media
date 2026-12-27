@@ -17,7 +17,7 @@ This is a local development prototype, not a standalone audio player or a replac
 - Artwork, track title, artist, album, elapsed time and duration.
 - Previous, play/pause and next from the app and widget.
 - Seeking and optional always-on-top in the mini-player.
-- Widget volume −/+ uses the 0–120 hardware scale for a device named exactly `FiiO R9`. Other names use ordinary percentage steps.
+- Optional MacroDroid single-step volume. With that setting off, widget volume −/+ uses the 0–120 hardware scale for a device named exactly `FiiO R9`. Other names use ordinary percentage steps.
 - Medium and large widgets with a charcoal gradient, tall artwork and date-based progress.
 - Host command queue for rapid delivered presses, with receipt/completion/failure diagnostics.
 - Menu-bar access while the player window is closed.
@@ -96,6 +96,14 @@ For regular use, install the **complete app bundle** in `/Applications` and laun
 
 **Keep both Remote Media and the paired KDE Connect instance running.** Remote Media stays in the menu bar when its player window closes. Quitting it stops updates and commands. It does not install a login item or auto-start service.
 
+### Single-step volume on the R9
+
+Enable KDE Connect Ping and notifications, and give MacroDroid notification access as described in [resume setup](docs/session-resume.md). Import [Volume Down](inbox/remote-media-volume-down.macro) and [Volume Up](inbox/remote-media-volume-up.macro) once each. Check that both are enabled. In **Open Player → gear**, select the R9, enable **Single-step volume with MacroDroid** and choose **Save & connect**. The setting applies to one paired device. Resume is independent.
+
+Each press sends one KDE Connect notification for a native volume action. Android chooses the active stream and enforces its limits. Check that the R9 adjusts media volume when playing. Keep notifications enabled. The app cannot confirm delivery or hardware volume, and never retries a relative step. Neither ADB nor USB is needed. Disable the setting to return to percentage control.
+
+### Widget controls
+
 The widget's center control plays/pauses; adjacent controls select previous/next; outer speaker controls change volume. The widget progress bar is read-only—seek in the mini-player. For expired Symfonium sessions, enable the optional [resume bridge](docs/session-resume.md); both interfaces show **Press Play to resume**, then **Resuming…** until playback is confirmed. Widget commands keep the player minimized or closed, including when macOS reopens the running host after idle time. Only menu-bar **Open Player** opens or focuses the single player window. Widget artwork, labels, progress, padding, and background taps do nothing; playback buttons work without presenting the player. Resume prompts are centered beneath Play in both interfaces.
 
 ## Architecture and local data
@@ -113,8 +121,8 @@ Settings, snapshots and content-addressed artwork live in the configured App Gro
 ## Current limitations
 
 - WidgetKit controls rendering/reload timing. Track details and artwork can arrive later than in the app; instant synchronization is not guaranteed. Snapshots expire after five minutes without host publication.
-- KDE Connect rounds volume requests to hardware levels and truncates reported percentages. At 7/120 the widget sees 5%. To move up, it requests 7% and waits for 6% (8/120). A press can move two hardware levels. Reversing a press may restore the displayed percentage without restoring the exact hardware index.
-- KDE Connect can report stale volume after native R9 knob/button changes. Widget volume steps use that reported level, so alternating native and widget controls can produce a jump to a cached value. This remains unresolved.
+- With MacroDroid volume off, KDE Connect rounds volume requests to hardware levels and truncates reported percentages. At 7/120 the widget sees 5%. To move up, it requests 7% and waits for 6% (8/120). A press can move two hardware levels. Reversing a press may restore the displayed percentage without restoring the exact hardware index.
+- KDE Connect can report stale volume after native R9 knob/button changes. Percentage-based widget steps use that reported level, so alternating native and widget controls can produce a jump to a cached value. This remains unresolved.
 - Symfonium may remove its media session after pausing. With the optional [MacroDroid resume bridge](docs/session-resume.md), the app and widget retain the last track and show **Press Play to resume**. Resume uses the paired KDE Connect network connection and requires no USB cable. Without that setup, start playback on Android.
 - The host polls once per second and relies partly on KDE Connect's progress extrapolation. Long-running drift, refresh budgets, sleep/wake, reboot and network-loss recovery are not comprehensively validated.
 - The queue preserves presses after host acceptance. It cannot recover clicks WidgetKit never delivers, and pending in-memory commands are discarded on app exit.

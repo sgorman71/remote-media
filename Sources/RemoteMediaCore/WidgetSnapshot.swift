@@ -30,6 +30,7 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         return state.player != old.state.player || state.title != old.state.title
             || state.artist != old.state.artist || state.album != old.state.album
             || artworkFile != old.artworkFile || state.duration != old.state.duration
+            || state.nativeVolume != old.state.nativeVolume
             || state.volume != old.state.volume
             || state.isPlaying != old.state.isPlaying || state.available != old.state.available
             || state.canResume != old.state.canResume || state.isResuming != old.state.isResuming

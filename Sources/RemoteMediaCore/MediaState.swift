@@ -19,6 +19,15 @@ public struct MediaState: Codable, Equatable, Sendable {
     public var statusMessage: String?
     public var deviceID: String?
     var deviceName: String?
+    public var nativeVolume: Bool?
+
+    public func canAdjustVolume(_ command: MediaCommand) -> Bool {
+        guard available, isResuming != true, command == .volumeUp || command == .volumeDown else { return false }
+        // Android clamps relative actions. A reported 0% can still mean 1/120.
+        if nativeVolume == true { return true }
+        guard let volume else { return false }
+        return command == .volumeUp ? volume < 100 : volume > 0
+    }
 
     public var canPlay: Bool { (available || canResume == true) && isResuming != true }
     public var controlStatus: String {
@@ -81,6 +90,8 @@ public struct ConnectionSettings: Codable, Equatable, Sendable {
     public var dbusExecutable = "/opt/homebrew/bin/dbus-send"
     public var busAddress = ""
     public var resumeWithMacroDroid: Bool?
+    public var macroVolumeDeviceID: String?
+    public var usesMacroVolume: Bool { !deviceID.isEmpty && macroVolumeDeviceID == deviceID }
     public var sessionResumeEnabled: Bool { resumeWithMacroDroid == true && player == "Symfonium" }
     public init() {}
 }

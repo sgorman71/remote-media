@@ -79,7 +79,7 @@ struct MediaWidgetView: View {
             Button(intent: VolumeDownRemoteMediaIntent()) {
                 Image(systemName: "speaker.minus.fill").font(.system(size: 13))
                     .frame(maxWidth: .infinity, minHeight: 30)
-            }.accessibilityLabel("Volume down one step").disabled(!available || state?.isResuming == true || state?.volume == nil || state?.volume == 0)
+            }.accessibilityLabel("Volume down one step").disabled(state?.canAdjustVolume(.volumeDown) != true)
             Button(intent: PreviousRemoteMediaIntent()) {
                 Image(systemName: "backward.end.fill").font(.system(size: 15))
                     .frame(maxWidth: .infinity, minHeight: 30)
@@ -106,7 +106,7 @@ struct MediaWidgetView: View {
             Button(intent: VolumeUpRemoteMediaIntent()) {
                 Image(systemName: "speaker.plus.fill").font(.system(size: 13))
                     .frame(maxWidth: .infinity, minHeight: 30)
-            }.accessibilityLabel("Volume up one step").disabled(!available || state?.isResuming == true || state?.volume == nil || state?.volume == 100)
+            }.accessibilityLabel("Volume up one step").disabled(state?.canAdjustVolume(.volumeUp) != true)
         }.buttonStyle(.plain)
     }
     @ViewBuilder private var artwork: some View {

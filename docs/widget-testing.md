@@ -26,7 +26,9 @@ Record observed issues before claiming widget acceptance. Long-duration refresh 
 
 The user supplied a screenshot confirming the first widget's artwork, details and progress rendering. They observed an artwork-update delay. The new 0.3.0 build adds the black background, full-height left artwork and right-side details/progress/controls, plus an app icon. Verify layout at both sizes, app icon in Dock/gallery, late artwork behavior and one-step volume buttons. Rendering of the revised layout and the actual widget volume buttons has not been independently exercised through Computer Use.
 
-The opt-in core integration test is:
+For MacroDroid volume, follow the README setup and verify one R9 hardware level per isolated click and two per double click with active playback and safe output levels. Verify both directions and restore the starting level. Queue completion means dispatch only. Check the R9 directly because its percentage can remain unchanged after a step.
+
+The opt-in volume tests below construct default settings and exercise the legacy percentage path only. The first core integration test is:
 
 ```sh
 REMOTE_MEDIA_LIVE_VOLUME=1 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test --filter WidgetTests/testLiveR9VolumeWhenRequested

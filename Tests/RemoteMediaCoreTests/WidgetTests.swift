@@ -84,6 +84,27 @@ final class WidgetTests: XCTestCase {
         next.artworkFile = "late"
         XCTAssertTrue(policy.shouldReload(next, at: now.addingTimeInterval(2)))
     }
+    func testNativeVolumeSendsOnePingPerPressEvenAtZeroPercent() async throws {
+        let stub = VolumeStub()
+        stub.reported = 0
+        let bridge = KDEConnectBridge(request: { try stub.request($0, $1, $2, $3, $4) }, sleep: { _ in })
+        var config = ConnectionSettings()
+        config.deviceID = "test"
+        config.busAddress = "mock"
+        config.macroVolumeDeviceID = config.deviceID
+        let state = try await bridge.read(settings: config)
+        XCTAssertTrue(state.canAdjustVolume(.volumeDown))
+        for direction in [MediaCommand.volumeDown, .volumeDown, .volumeUp] {
+            try await bridge.send(direction, settings: config)
+        }
+        XCTAssertEqual(stub.pings, ["down", "down", "up"].map { "string:remote-media:volume:\($0):v1" })
+        XCTAssertTrue(stub.writes.isEmpty)
+        config.deviceID = "other"
+        let other = try await bridge.read(settings: config)
+        XCTAssertFalse(other.canAdjustVolume(.volumeDown))
+        XCTAssertTrue(other.canAdjustVolume(.volumeUp))
+    }
+
     func testR9VolumeAcknowledgesRoundedReplyWithoutRetry() async throws {
         let stub = VolumeStub()
         let bridge = KDEConnectBridge(request: { try stub.request($0, $1, $2, $3, $4) }, sleep: { _ in })
@@ -169,12 +190,18 @@ final class WidgetTests: XCTestCase {
 
 // Each stub is used serially by one bridge, with reads after awaited sends.
 private final class VolumeStub: @unchecked Sendable {
+    var pings: [String] = []
     var writes: [Int] = []
     var reported = 5
     var respond = true
 
     func request(_ settings: ConnectionSettings, _ bus: String, _ path: String,
                  _ method: String, _ extras: [String]) throws -> String {
+        if method == "org.kde.kdeconnect.device.ping.sendPing" {
+            XCTAssertEqual(path, "/modules/kdeconnect/devices/test/ping")
+            pings.append(contentsOf: extras)
+            return ""
+        }
         if method.hasSuffix(".Set") {
             XCTAssertEqual(extras.dropLast().last, "string:volume")
             let value = try XCTUnwrap(extras.last.flatMap { Int($0.split(separator: ":").last ?? "") })

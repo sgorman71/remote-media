@@ -126,6 +126,12 @@ struct PlayerView: View {
             TextField("Player name", text: $model.settings.player)
             TextField("dbus-send path", text: $model.settings.dbusExecutable)
             TextField("D-Bus address (optional)", text: $model.settings.busAddress)
+            Toggle("Single-step volume with MacroDroid", isOn: Binding(
+                get: { model.settings.usesMacroVolume },
+                set: { model.settings.macroVolumeDeviceID = $0 ? model.settings.deviceID : nil }))
+                .disabled(model.settings.deviceID.isEmpty)
+            Text("Requires both Remote Media Volume macros on the selected device.")
+                .font(.caption).foregroundStyle(.secondary)
             Toggle("Resume expired Symfonium sessions", isOn: Binding(
                 get: { model.settings.resumeWithMacroDroid == true },
                 set: { model.settings.resumeWithMacroDroid = $0 }))

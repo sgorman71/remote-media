@@ -57,6 +57,7 @@ public actor KDEConnectBridge: MediaBridge {
             var state = try MediaState(properties: props)
             state.deviceID = settings.deviceID
             state.deviceName = device["name"]
+            state.nativeVolume = settings.usesMacroVolume
             return state
         } catch {
             resolvedBus = nil
@@ -79,6 +80,15 @@ public actor KDEConnectBridge: MediaBridge {
             return
         }
         if command == .volumeDown || command == .volumeUp {
+            if settings.usesMacroVolume {
+                let direction = command == .volumeUp ? "up" : "down"
+                _ = try request(settings, bus: bus, path: devicePath(settings.deviceID) + "/ping",
+                    method: "org.kde.kdeconnect.device.ping.sendPing",
+                    extras: ["string:remote-media:volume:\(direction):v1"])
+                // Space repeated notifications without retrying a relative command.
+                sleep(0.18)
+                return
+            }
             guard let current = state.volume else { throw BridgeError.unavailable("Remote volume is unavailable.") }
             guard let step = VolumeStep.plan(current: current, command: command,
                                              deviceName: state.deviceName) else { return }
