@@ -84,6 +84,45 @@ final class WidgetTests: XCTestCase {
         next.artworkFile = "late"
         XCTAssertTrue(policy.shouldReload(next, at: now.addingTimeInterval(2)))
     }
+    func testR9VolumeAcknowledgesRoundedReplyWithoutRetry() async throws {
+        let stub = VolumeStub()
+        let bridge = KDEConnectBridge(request: { try stub.request($0, $1, $2, $3, $4) }, sleep: { _ in })
+        var config = ConnectionSettings()
+        config.deviceID = "test"
+        config.busAddress = "mock"
+        try await bridge.send(.volumeUp, settings: config)
+        XCTAssertEqual(stub.writes, [7])
+        XCTAssertEqual(stub.reported, 6)
+        try await bridge.send(.volumeDown, settings: config)
+        XCTAssertEqual(stub.writes, [7, 5])
+        XCTAssertEqual(stub.reported, 5)
+    }
+
+    func testUnchangedReplyStillTimesOutWithoutResending() async throws {
+        let stub = VolumeStub()
+        stub.respond = false
+        let bridge = KDEConnectBridge(request: { try stub.request($0, $1, $2, $3, $4) }, sleep: { _ in })
+        var config = ConnectionSettings()
+        config.deviceID = "test"
+        config.busAddress = "mock"
+        do {
+            try await bridge.send(.volumeUp, settings: config)
+            XCTFail("Expected a timeout")
+        } catch {
+            XCTAssertTrue(error.localizedDescription.contains("acknowledgement timed out"))
+        }
+        XCTAssertEqual(stub.writes, [7])
+    }
+
+    func testVolumePlanIsDeviceSpecific() {
+        let other = VolumeStep.plan(current: 5, command: .volumeUp, deviceName: "Another device")
+        XCTAssertEqual(other?.request, 6)
+        XCTAssertEqual(other?.expected, 6)
+        let down = VolumeStep.plan(current: 5, command: .volumeDown, deviceName: "FiiO R9")
+        XCTAssertEqual(down?.request, 4)
+        XCTAssertEqual(down?.expected, 4)
+    }
+
     func testSingleVolumeStepsAndBounds() throws {
         XCTAssertEqual(VolumeStep.target(current: 16, command: .volumeDown), 15)
         XCTAssertEqual(VolumeStep.target(current: 15, command: .volumeUp), 16)
@@ -109,17 +148,56 @@ final class WidgetTests: XCTestCase {
         let bridge = KDEConnectBridge()
         var config = ConnectionSettings()
         let devices = try await bridge.discover(settings: config)
-        XCTAssertEqual(devices.count, 1)
+        guard devices.count == 1, devices.first?.name == "FiiO R9" else {
+            throw XCTSkip("Requires one paired, reachable FiiO R9.")
+        }
         config.deviceID = try XCTUnwrap(devices.first?.id)
         let before = try await bridge.read(settings: config)
         let volume = try XCTUnwrap(before.volume)
-        let first: MediaCommand = volume > 0 ? .volumeDown : .volumeUp
-        let inverse: MediaCommand = first == .volumeDown ? .volumeUp : .volumeDown
-        try await bridge.send(first, settings: config)
+        guard let down = VolumeStep.plan(current: volume, command: .volumeDown, deviceName: before.deviceName),
+              VolumeStep.plan(current: down.expected, command: .volumeUp, deviceName: before.deviceName)?.expected == volume else {
+            throw XCTSkip("Cannot restore the reported starting volume.")
+        }
+        try await bridge.send(.volumeDown, settings: config)
         let changed = try await bridge.read(settings: config)
-        try await bridge.send(inverse, settings: config)
+        guard changed.volume == down.expected else { return XCTFail("Unexpected level, stopping") }
+        try await bridge.send(.volumeUp, settings: config)
         let restored = try await bridge.read(settings: config)
-        XCTAssertEqual(changed.volume, VolumeStep.target(current: volume, command: first))
         XCTAssertEqual(restored.volume, volume)
+    }
+}
+
+// Each stub is used serially by one bridge, with reads after awaited sends.
+private final class VolumeStub: @unchecked Sendable {
+    var writes: [Int] = []
+    var reported = 5
+    var respond = true
+
+    func request(_ settings: ConnectionSettings, _ bus: String, _ path: String,
+                 _ method: String, _ extras: [String]) throws -> String {
+        if method.hasSuffix(".Set") {
+            XCTAssertEqual(extras.dropLast().last, "string:volume")
+            let value = try XCTUnwrap(extras.last.flatMap { Int($0.split(separator: ":").last ?? "") })
+            writes.append(value)
+            if respond {
+                let index = (Double(value) * 1.2).rounded()
+                reported = Int(index * 100 / 120)
+            }
+            return ""
+        }
+        if extras == ["string:org.kde.kdeconnect.device"] {
+            return """
+            dict entry( string "name" variant string "FiiO R9" )
+            dict entry( string "isReachable" variant boolean true )
+            dict entry( string "isPaired" variant boolean true )
+            """
+        }
+        return """
+        dict entry( string "player" variant string "Symfonium" )
+        dict entry( string "position" variant int32 1000 )
+        dict entry( string "length" variant int32 50000 )
+        dict entry( string "isPlaying" variant boolean true )
+        dict entry( string "volume" variant int32 \(reported) )
+        """
     }
 }

@@ -56,6 +56,7 @@ public actor KDEConnectBridge: MediaBridge {
             props["player"] = settings.player
             var state = try MediaState(properties: props)
             state.deviceID = settings.deviceID
+            state.deviceName = device["name"]
             return state
         } catch {
             resolvedBus = nil
@@ -79,14 +80,14 @@ public actor KDEConnectBridge: MediaBridge {
         }
         if command == .volumeDown || command == .volumeUp {
             guard let current = state.volume else { throw BridgeError.unavailable("Remote volume is unavailable.") }
-            let target = VolumeStep.target(current: current, command: command)
-            guard target != current else { return }
-            try set(settings, bus: bus, path: mediaPath(settings), property: "volume", value: "variant:int32:\(target)")
+            guard let step = VolumeStep.plan(current: current, command: command,
+                                             deviceName: state.deviceName) else { return }
+            try set(settings, bus: bus, path: mediaPath(settings), property: "volume", value: "variant:int32:\(step.request)")
             // Wait for acknowledgement on this actor's background executor so rapid
             // widget presses use the previous press's confirmed value.
             for _ in 0..<20 {
                 sleep(0.05)
-                if try read(settings: settings).volume == target { return }
+                if try read(settings: settings).volume == step.expected { return }
             }
             throw BridgeError.unavailable("Volume acknowledgement timed out. Check the R9 before retrying.")
         }

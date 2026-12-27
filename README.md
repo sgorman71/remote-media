@@ -17,7 +17,7 @@ This is a local development prototype, not a standalone audio player or a replac
 - Artwork, track title, artist, album, elapsed time and duration.
 - Previous, play/pause and next from the app and widget.
 - Seeking and optional always-on-top in the mini-player.
-- One-step volume −/+ in the widget, verified against the R9's 0–100 media-volume scale.
+- Widget volume −/+ uses the 0–120 hardware scale for a device named exactly `FiiO R9`. Other names use ordinary percentage steps.
 - Medium and large widgets with a charcoal gradient, tall artwork and date-based progress.
 - Host command queue for rapid delivered presses, with receipt/completion/failure diagnostics.
 - Menu-bar access while the player window is closed.
@@ -113,6 +113,7 @@ Settings, snapshots and content-addressed artwork live in the configured App Gro
 ## Current limitations
 
 - WidgetKit controls rendering/reload timing. Track details and artwork can arrive later than in the app; instant synchronization is not guaranteed. Snapshots expire after five minutes without host publication.
+- KDE Connect rounds volume requests to hardware levels and truncates reported percentages. At 7/120 the widget sees 5%. To move up, it requests 7% and waits for 6% (8/120). A press can move two hardware levels. Reversing a press may restore the displayed percentage without restoring the exact hardware index.
 - KDE Connect can report stale volume after native R9 knob/button changes. Widget volume steps use that reported level, so alternating native and widget controls can produce a jump to a cached value. This remains unresolved.
 - Symfonium may remove its media session after pausing. With the optional [MacroDroid resume bridge](docs/session-resume.md), the app and widget retain the last track and show **Press Play to resume**. Resume uses the paired KDE Connect network connection and requires no USB cable. Without that setup, start playback on Android.
 - The host polls once per second and relies partly on KDE Connect's progress extrapolation. Long-running drift, refresh budgets, sleep/wake, reboot and network-loss recovery are not comprehensively validated.
@@ -130,7 +131,7 @@ swift build
 ./scripts/build-app.sh
 ```
 
-Opt-in R9 tests change volume and restore the starting level; use them only with the intended sole paired reachable device:
+Opt-in R9 tests change volume and attempt to restore the displayed percentage. Only use them with the intended sole paired reachable device and disconnected audio outputs.
 
 ```sh
 REMOTE_MEDIA_LIVE_VOLUME=1 swift test --filter CommandQueueTests/testLiveR9TwoPressBurstWhenRequested

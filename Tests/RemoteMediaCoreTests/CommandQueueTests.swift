@@ -67,25 +67,29 @@ final class CommandQueueTests: XCTestCase {
         let bridge = KDEConnectBridge()
         var config = ConnectionSettings()
         let devices = try await bridge.discover(settings: config)
-        guard devices.count == 1 else { throw XCTSkip("Requires exactly one paired reachable device.") }
+        guard devices.count == 1, devices.first?.name == "FiiO R9" else { throw XCTSkip("Requires one paired, reachable FiiO R9.") }
         config.deviceID = try XCTUnwrap(devices.first?.id)
         let before = try await bridge.read(settings: config)
         let volume = try XCTUnwrap(before.volume)
-        let first: MediaCommand = volume >= 2 ? .volumeDown : .volumeUp
-        let inverse: MediaCommand = first == .volumeDown ? .volumeUp : .volumeDown
+        func step(_ level: Int, _ command: MediaCommand) -> Int? {
+            VolumeStep.plan(current: level, command: command, deviceName: before.deviceName)?.expected
+        }
+        guard let one = step(volume, .volumeDown), let two = step(one, .volumeDown),
+              step(two, .volumeUp) == one, step(one, .volumeUp) == volume else {
+            throw XCTSkip("Cannot restore the reported starting volume.")
+        }
         let queue = MediaCommandQueue(bridge: bridge)
-        await queue.enqueue(first, settings: config)
-        await queue.enqueue(first, settings: config)
+        await queue.enqueue(.volumeDown, settings: config)
+        await queue.enqueue(.volumeDown, settings: config)
         await queue.waitUntilIdle()
         let changed = try await bridge.read(settings: config)
         let burst = await queue.statistics()
-        // Restore with two queued inverse presses before assertions.
-        await queue.enqueue(inverse, settings: config)
-        await queue.enqueue(inverse, settings: config)
+        guard changed.volume == two, burst.failed == 0 else { return XCTFail("Unexpected burst result, stopping") }
+        await queue.enqueue(.volumeUp, settings: config)
+        await queue.enqueue(.volumeUp, settings: config)
         await queue.waitUntilIdle()
         let restored = try await bridge.read(settings: config)
         let totals = await queue.statistics()
-        XCTAssertEqual(changed.volume, volume + (first == .volumeDown ? -2 : 2))
         XCTAssertEqual(burst.received, 2)
         XCTAssertEqual(burst.completed, 2)
         XCTAssertEqual(burst.failed, 0)
