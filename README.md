@@ -56,6 +56,10 @@ Current validated tools: Xcode 27.3 / Swift 6.4.4, KDE Connect Mac 26.08.2, KDE 
 4. Start the paired Mac KDE Connect instance. Avoid launching duplicate daemons. Remote Media does not start, stop, install or pair KDE Connect for you.
 5. Start playback in Symfonium on the R9.
 
+## Optional KDE Connect recovery
+
+After a switch reboot, KDE Connect can stay running while the FiiO R9 remains disconnected. The [standalone macOS watchdog](docs/kde-connect-watchdog.md) checks every 30 seconds, requests rediscovery, and can restart KDE Connect if the R9 stays online but disconnected. Install it separately only if you want automatic restarts, which may interrupt other KDE Connect sessions.
+
 ## Build and run
 
 There is no downloadable signed release yet. Build from source with full Xcode:
