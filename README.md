@@ -1,5 +1,9 @@
 # Remote Media
 
+[![Swift build and tests](https://github.com/sgorman71/remote-media/actions/workflows/validate.yml/badge.svg)](https://github.com/sgorman71/remote-media/actions/workflows/validate.yml)
+
+Version **1.0.0** (build **11**) · [Changelog](CHANGELOG.md)
+
 Control music playing on an Android device from a native macOS mini-player and desktop widget. **Audio stays on Android**; the Mac displays artwork and playback information and sends remote commands.
 
 The app runs in the **menu bar**, with no Dock icon. Close the player window to keep controls available through the widget. Use the menu-bar speaker icon → **Open Player** to reopen it, or **Quit Remote Media** to stop the host.
@@ -159,6 +163,6 @@ A received ID should have a matching completion/failure. IDs reset when the host
 
 More detail: [architecture](docs/architecture.md), [tools](docs/tooling.md), [validation](docs/validation.md), [widget acceptance tests](docs/widget-testing.md), and [initial POC](docs/poc-results.md).
 
-## Repository access
+## License
 
-This repository is public for reading and browsing. Write access is restricted to authorized GitHub accounts; no collaborators are added for publication. No project license is currently included.
+The [Personal Use License](LICENSE.md) covers the original app, widget and documentation. It allows household use and noncommercial development forks on GitHub. Third-party tools, artwork and media retain their own terms.
