@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.0.0 (build 11)
+
+### Changed
+
+- Aligned the macOS app and widget at version 1.0.0, build 11.
+- Documented personal use, household sharing and noncommercial GitHub contributions in the [Personal Use License](LICENSE.md).
+
 ### Added
 
 - Validate the Swift package, watchdog tests and unsigned app and widget build in CI (`bf5fca9`).
