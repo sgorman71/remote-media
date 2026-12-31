@@ -1,0 +1,32 @@
+name: Validate
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Build Swift package and run tests
+        run: |
+          swift build
+          swift test
+      - name: Test watchdog with mocked macOS commands
+        run: python3 scripts/test-watchdog.py
+      - name: Check unsigned app and widget build
+        run: |
+          xcodebuild build -project RemoteMedia.xcodeproj -scheme RemoteMedia \
+            -configuration Release -destination 'platform=macOS,arch=arm64' \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
