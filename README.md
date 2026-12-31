@@ -1,10 +1,14 @@
 # Remote Media
 
-[![Swift build and tests](https://github.com/sgorman71/remote-media/actions/workflows/validate.yml/badge.svg)](https://github.com/sgorman71/remote-media/actions/workflows/validate.yml)
-
 Version **1.0.0** (build **11**) · [Changelog](CHANGELOG.md)
 
 Control music playing on an Android device from a native macOS mini-player and desktop widget. **Audio stays on Android**; the Mac displays artwork and playback information and sends remote commands.
+
+<p align="center">
+  <a href="https://github.com/sgorman71/remote-media/actions/workflows/validate.yml"><img alt="Swift checks status" src="https://img.shields.io/github/actions/workflow/status/sgorman71/remote-media/validate.yml?branch=main&amp;label=Swift%20checks"></a>
+  <a href="#dependencies"><img alt="target macOS 14+ arm64" src="https://img.shields.io/badge/target-macOS%2014%2B%20arm64-007ec6"></a>
+  <a href="LICENSE.md"><img alt="license Personal Use" src="https://img.shields.io/badge/license-Personal%20Use-5555aa"></a>
+</p>
 
 The app runs in the **menu bar**, with no Dock icon. Close the player window to keep controls available through the widget. Use the menu-bar speaker icon → **Open Player** to reopen it, or **Quit Remote Media** to stop the host.
 
